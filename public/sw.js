@@ -1,5 +1,6 @@
 // Mirador Satelital — service worker. Sube CACHE en cada despliegue.
-const CACHE = 'mirador-v1.1.0';
+const CACHE = 'mirador-v1.2.0';
+const IA = 'mirador-ia-v1';
 const THUMBS = 'mirador-thumbs-v1';
 const SHELL = [
   './', './index.html', './app.js', './app.css', './styles.css', './manifest.webmanifest',
@@ -14,7 +15,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== THUMBS).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== THUMBS && k !== IA).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -31,6 +32,20 @@ self.addEventListener('fetch', (e) => {
   // Las lecturas por rango de los GeoTIFF van directo a la red.
   if (req.headers.has('range')) return;
   const url = new URL(req.url);
+
+  // Motor y modelo de IA (pesados): caché primero, se bajan una sola vez.
+  if (url.origin === self.location.origin && /\/(ort|models)\/[^/]+\.(js|wasm|onnx|bin)$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(IA).then(async (c) => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res.ok) c.put(req, res.clone());
+        return res;
+      })
+    );
+    return;
+  }
 
   if (url.origin === self.location.origin) {
     // App: red primero (para recibir actualizaciones), caché si no hay conexión.

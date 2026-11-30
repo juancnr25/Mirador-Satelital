@@ -26,6 +26,8 @@ import { searchOptical, searchRadar, groupPasses, searchArea } from './stac.js';
 import { planGrid, Accumulator, accumulate, toRGBA, ageClasses, MODES } from './composite.js';
 import { imageCanvas, enhancedCanvas, ageCanvas, drawSheet, canvasBlob, geotiffBlob } from './report.js';
 import { saveBlob, shareBlob } from './save.js';
+import { waybackItems, latestItem, localItems, tileTemplate, metaAt, pickZoom, renderArea } from './wayback.js';
+import { modelInfo, superResolve } from './sr.js';
 import { analyzeTile, utmDef, makeQueue } from './clouds.js';
 
 // ---------- Estado ----------
@@ -115,6 +117,7 @@ const baseLayers = {
     zIndex: 0,
   }),
   osm: new TileLayer({ source: new OSM({ crossOrigin: 'anonymous' }), zIndex: 0, visible: false }),
+  wayback: new TileLayer({ zIndex: 0, visible: false }),
 };
 
 const labelsLayer = new TileLayer({
@@ -155,7 +158,7 @@ const markerLayer = new VectorLayer({
 
 const map = new Map({
   target: 'map',
-  layers: [baseLayers.esri, baseLayers.osm, gibsLayer, labelsLayer, markerLayer],
+  layers: [baseLayers.esri, baseLayers.osm, baseLayers.wayback, gibsLayer, labelsLayer, markerLayer],
   view: new View({ center: fromLonLat([-72.945552, -11.839661]), zoom: 13, maxZoom: 19 }),
   controls: defaultControls({ zoom: false, rotate: false, attributionOptions: { collapsible: true, collapsed: true } }).extend([
     new ScaleLine({ units: 'metric' }),
@@ -799,6 +802,8 @@ function syncLayerForm() {
   $('#gibsDate').max = new Date().toISOString().slice(0, 10);
   $('#gibsLayer').value = S.gibs.layer;
   $('#sceneOpacity').value = Math.round((S.slotA?.layers?.[0]?.getOpacity() ?? 1) * 100);
+  $('#wbRelease').hidden = S.base !== 'wayback';
+  updateBaseInfo();
 }
 
 $('#layersModal').addEventListener('change', (e) => {
@@ -807,6 +812,10 @@ $('#layersModal').addEventListener('change', (e) => {
     S.base = t.value;
     baseLayers.esri.setVisible(S.base === 'esri');
     baseLayers.osm.setVisible(S.base === 'osm');
+    baseLayers.wayback.setVisible(S.base === 'wayback');
+    $('#wbRelease').hidden = S.base !== 'wayback';
+    if (S.base === 'wayback') fillWbReleases();
+    updateBaseInfo();
   } else if (t.name === 'mode') {
     S.mode = t.value;
     rebuildSlots();
@@ -828,7 +837,7 @@ $('#sceneOpacity').addEventListener('input', (e) => {
 });
 
 function saveUiPrefs() {
-  kv.set('ui', { base: S.base, mode: S.mode, labels: labelsLayer.getVisible(), gibs: S.gibs }).catch(() => {});
+  kv.set('ui', { base: S.base, wbRelease: S.wbRelease, mode: S.mode, labels: labelsLayer.getVisible(), gibs: S.gibs }).catch(() => {});
 }
 
 // ---------- Ajustes ----------
@@ -1002,8 +1011,12 @@ $('#btnExport').addEventListener('click', () => {
 
 
 // ---------- Informe sin nubes ----------
-const R = { frames: [], running: null, last: null, layer: null, previewUrl: null };
+const R = { frames: [], running: null, results: [], layer: null, layerIdx: -1, wbItems: null, wbKey: '' };
 const fmtDay = (d) => fmtDate.format(new Date(d));
+// Las fechas de captura de Esri son días (medianoche UTC): se muestran en UTC.
+const fmtDayUTC = (d) => new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d));
+const AI_MAX_PX = 300 * 300; // 3 x 3 km a 10 m
+const SMALL_M = 1500;
 
 function bboxAround(lat, lon, km) {
   const dLat = km / 2 / 111.32;
@@ -1040,7 +1053,7 @@ function renderAreaSelect(keep) {
   const sel = $('#rpArea');
   const place = S.place?.name || 'el lugar';
   const opts = [`<option value="view">Lo que ves en el mapa</option>`];
-  for (const km of [1, 2, 3, 5, 10, 20]) opts.push(`<option value="p${km}">${km} × ${km} km alrededor de ${escapeHtml(place)}</option>`);
+  for (const km of [0.5, 1, 2, 3, 5, 10, 20]) opts.push(`<option value="p${km}">${String(km).replace('.', ',')} × ${String(km).replace('.', ',')} km alrededor de ${escapeHtml(place)}</option>`);
   if (R.frames.length) {
     opts.push('<optgroup label="Encuadres guardados">');
     for (const f of R.frames) opts.push(`<option value="f:${f.id}">${escapeHtml(f.name)}</option>`);
@@ -1051,16 +1064,29 @@ function renderAreaSelect(keep) {
   updateAreaInfo();
 }
 
+const kmTxt = (m) => (m / 1000).toLocaleString('es-PE', { maximumFractionDigits: 1 });
+
 function updateAreaInfo() {
   const v = $('#rpArea').value;
+  const src = $('#rpSource').value;
   $('#rpDelFrame').hidden = !(v.startsWith('f:') && !R.frames.find((f) => `f:${f.id}` === v)?.preset);
+  $('#rpWbBox').hidden = src === 'sentinel';
+  $('#rpS2Box').hidden = src === 'wayback';
+  const info = $('#rpAreaInfo');
+  info.classList.remove('warn');
   try {
     const g = planGrid(areaBBox(), $('#rpMode').value === 'clean' ? 1e6 : 1.5e6);
-    const kmW = ((g.width * g.res) / 1000).toLocaleString('es-PE', { maximumFractionDigits: 1 });
-    const kmH = ((g.height * g.res) / 1000).toLocaleString('es-PE', { maximumFractionDigits: 1 });
-    $('#rpAreaInfo').textContent = `${kmW} × ${kmH} km · ${g.res} m/píxel · ${g.width}×${g.height} px${g.res > 10 ? ' · área grande: se reduce el detalle' : ''}`;
+    const wM = g.width * g.res, hM = g.height * g.res;
+    let txt = `${kmTxt(wM)} × ${kmTxt(hM)} km`;
+    if (src !== 'wayback') txt += ` · Sentinel ${g.res} m/píxel (${g.width}×${g.height} px)`;
+    const warns = [];
+    if (src !== 'wayback' && Math.min(wM, hM) < SMALL_M) warns.push('Área chica para Sentinel-2: a 10 m saldrá borrosa. Usa la fuente "Detalle Esri", activa la IA o encuadra 2 km o más.');
+    if (src !== 'wayback' && g.res > 10) warns.push('Área grande: Sentinel baja a ' + g.res + ' m/píxel.');
+    if (src !== 'wayback' && $('#rpAI').checked && g.width * g.height > AI_MAX_PX) warns.push('La IA solo se aplica hasta 3 × 3 km: achica el área.');
+    info.textContent = [txt, ...warns].join(' · ');
+    if (warns.length) info.classList.add('warn');
   } catch {
-    $('#rpAreaInfo').textContent = '';
+    info.textContent = '';
   }
 }
 
@@ -1071,9 +1097,41 @@ function showFrameOnMap(bbox, fit = true) {
   if (fit) map.getView().fit(ext, { padding: [30, 30, 30, 30], duration: 400 });
 }
 
+// Versiones de Esri Wayback con cambios en el centro del área.
+async function loadWbVersions(force) {
+  const bbox = areaBBox();
+  const lon = (bbox[0] + bbox[2]) / 2, lat = (bbox[1] + bbox[3]) / 2;
+  const key = `${lon.toFixed(3)},${lat.toFixed(3)}`;
+  if (!force && R.wbKey === key && R.wbItems) return;
+  R.wbKey = key;
+  const sel = $('#rpWb');
+  const keep = sel.value;
+  sel.innerHTML = '<option value="">Buscando versiones…</option>';
+  $('#rpWbInfo').textContent = '';
+  try {
+    const items = await localItems(lon, lat, 16);
+    R.wbItems = items;
+    sel.innerHTML = items.map((it, i) => `<option value="${it.releaseNum}">${i === 0 ? 'Más reciente · ' : ''}versión ${it.releaseDateLabel}</option>`).join('');
+    if (keep && items.some((it) => String(it.releaseNum) === keep)) sel.value = keep;
+    updateWbInfo();
+  } catch {
+    sel.innerHTML = '<option value="">Más reciente</option>';
+    $('#rpWbInfo').textContent = 'Sin conexión con Esri Wayback';
+  }
+}
+
+async function updateWbInfo() {
+  const it = R.wbItems?.find((x) => String(x.releaseNum) === $('#rpWb').value) || R.wbItems?.[0];
+  if (!it) return;
+  const bbox = areaBBox();
+  const m = await metaAt((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2, 17, it.releaseNum);
+  $('#rpWbInfo').textContent = m?.date ? `Captura en el centro: ${fmtDayUTC(m.date)} · ${m.provider || 'proveedor s/d'} · ${m.resolution ? m.resolution + ' m' : ''}` : 'Sin metadatos de fecha para este punto';
+}
+
 async function openReport() {
   await loadFrames();
   const prefs = (await kv.get('reportPrefs').catch(() => null)) || {};
+  $('#rpSource').value = prefs.source || 'sentinel';
   renderAreaSelect(prefs.area || 'view');
   $('#rpDays').value = String(prefs.days || 90);
   $('#rpMode').value = prefs.mode || 'recent';
@@ -1083,27 +1141,42 @@ async function openReport() {
   $('#rpPlaces').checked = prefs.places ?? true;
   $('#rpOrg').value = prefs.org || '';
   if (!$('#rpTitle').value) $('#rpTitle').value = S.place?.name || '';
+  const info = await modelInfo();
+  $('#rpAI').disabled = !info;
+  $('#rpAI').checked = !!info && !!prefs.ai;
+  if (!info) $('#rpAINote').textContent = 'El modelo de IA todavía no está instalado en esta versión de la app.';
   updateAreaInfo();
   renderHistory();
   openModal('reportModal');
+  if ($('#rpSource').value !== 'sentinel' && navigator.onLine) loadWbVersions();
 }
 
 function reportPrefs() {
   return {
     area: $('#rpArea').value,
+    source: $('#rpSource').value,
+    wb: $('#rpWb').value,
     days: Number($('#rpDays').value),
     mode: $('#rpMode').value,
     color: $('#rpColor').value,
     sharp: $('#rpSharp').checked,
     extend: $('#rpExtend').checked,
+    ai: $('#rpAI').checked && !$('#rpAI').disabled,
     places: $('#rpPlaces').checked,
     org: $('#rpOrg').value.trim(),
   };
 }
 
 $('#btnReport').addEventListener('click', openReport);
-$('#rpArea').addEventListener('change', updateAreaInfo);
-$('#rpMode').addEventListener('change', updateAreaInfo);
+['#rpArea', '#rpMode', '#rpAI'].forEach((s) => $(s).addEventListener('change', updateAreaInfo));
+$('#rpArea').addEventListener('change', () => {
+  if ($('#rpSource').value !== 'sentinel') loadWbVersions();
+});
+$('#rpSource').addEventListener('change', () => {
+  updateAreaInfo();
+  if ($('#rpSource').value !== 'sentinel') loadWbVersions();
+});
+$('#rpWb').addEventListener('change', updateWbInfo);
 $('#rpShowArea').addEventListener('click', () => {
   showFrameOnMap(areaBBox(), $('#rpArea').value !== 'view');
   closeModal();
@@ -1139,6 +1212,213 @@ function slug(t) {
   return (t || 'zona').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) || 'zona';
 }
 
+function placesIn(grid) {
+  const out = [];
+  const code = `EPSG:${grid.epsg}`;
+  ensureProj(grid.epsg);
+  for (const p of S.places) {
+    const [x, y] = proj4('EPSG:4326', code, [p.lon, p.lat]);
+    const px = (x - grid.x0) / grid.res, py = (grid.y0 - y) / grid.res;
+    if (px >= 0 && py >= 0 && px < grid.width && py < grid.height) out.push({ name: p.name, px, py });
+  }
+  return out;
+}
+
+// Sello sobre la imagen (para la lámina de IA).
+function stamp(canvas, text) {
+  const ctx = canvas.getContext('2d');
+  const fs = Math.max(14, Math.round(canvas.width / 45));
+  ctx.font = `bold ${fs}px system-ui, sans-serif`;
+  const w = ctx.measureText(text).width + fs;
+  ctx.fillStyle = 'rgba(17,24,39,.72)';
+  ctx.fillRect(fs * 0.6, fs * 0.6, w, fs * 1.7);
+  ctx.fillStyle = '#f59e0b';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, fs * 1.1, fs * 1.45);
+  return canvas;
+}
+
+function areaRow(grid, bbox) {
+  const [cLon, cLat] = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
+  return ['Área y referencia', `${kmTxt(grid.width * grid.res)} × ${kmTxt(grid.height * grid.res)} km · WGS 84 / UTM ${grid.epsg % 100}${cLat < 0 ? 'S' : 'N'} (EPSG:${grid.epsg}) · centro ${cLat.toFixed(5)}, ${cLon.toFixed(5)}`];
+}
+
+const COLOR_TXT = {
+  enhanced: 'Natural (bandas 4-3-2) con realce de contraste por percentiles',
+  natural: 'Natural (bandas 4-3-2) sin realce',
+  infrared: 'Infrarrojo (bandas 8-4-3)',
+};
+
+// ---- Sentinel-2 (y opcionalmente IA) ----
+async function buildSentinel(prefs, bbox, title, note, signal, now) {
+  const bandset = prefs.ai ? 'rgbn' : prefs.color === 'infrared' ? 'infrared' : 'rgb';
+  const ch = bandset === 'rgbn' && prefs.color === 'infrared' ? [3, 0, 1] : [0, 1, 2];
+  const redIdx = bandset === 'infrared' ? 1 : 0;
+  const grid = planGrid(bbox, prefs.mode === 'clean' ? 1e6 : 1.5e6);
+  const acc = new Accumulator(grid, prefs.mode, bandset === 'rgbn' ? 4 : 3);
+  setProgress(0, 1, 'Buscando pasadas de Sentinel-2…');
+  const start = new Date(now.getTime() - prefs.days * 86400000);
+  let extStart = null;
+  let reviewed = 0;
+  const iso = (d) => d.toISOString().slice(0, 19) + 'Z';
+  const scenes = await searchArea({ bbox, start: iso(start), end: iso(now), collection: S.settings.collection, signal });
+  if (!scenes.length) throw new Error('No hay pasadas de Sentinel-2 en ese periodo');
+  const st = await accumulate(acc, scenes, { bandset, signal, onProgress: (p) => setProgress(p.done, p.total, p.msg, p.coverage) });
+  reviewed += st.reviewed;
+  if (prefs.extend && acc.coverage() < 0.998 && prefs.days < 365) {
+    extStart = new Date(now.getTime() - 365 * 86400000);
+    setProgress(0, 1, 'Quedan huecos: buscando pasadas más antiguas…', acc.coverage());
+    const older = await searchArea({ bbox, start: iso(extStart), end: iso(start), collection: S.settings.collection, signal });
+    const st2 = await accumulate(acc, older, {
+      bandset,
+      signal,
+      passOffset: st.passCount,
+      onlyEmpty: true,
+      stopCoverage: 0.999,
+      onProgress: (p) => setProgress(p.done, p.total, `Completando huecos · ${p.msg}`, p.coverage),
+    });
+    reviewed += st2.reviewed;
+  }
+  setProgress(1, 1, 'Armando la imagen…', acc.coverage());
+  await new Promise((r) => setTimeout(r, 30));
+  if (!acc.used.size) throw new Error('Todas las pasadas del periodo tienen nubes en el área. Amplía el periodo o usa el detalle Esri.');
+  const res = acc.finalize(2, redIdx);
+
+  const perPass = new globalThis.Map();
+  for (let i = 0; i < acc.n; i++) if (res.newest[i] >= 0) perPass.set(res.newest[i], (perPass.get(res.newest[i]) || 0) + 1);
+  const byDate = [...perPass.entries()].sort((a, b) => a[0] - b[0]);
+  const newestP = byDate[0][0];
+  const pctOf = (c, n = acc.n) => ((c / n) * 100).toLocaleString('es-PE', { maximumFractionDigits: 1 });
+  const covered = res.valid.reduce((a, v) => a + v, 0);
+  const gaps = acc.n - covered;
+  const datesTxt = [...byDate]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([p, c]) => `${fmtDay(acc.dates[p])} (${pctOf(c)}%)`)
+    .join(', ');
+  const small = Math.min(grid.width, grid.height) * grid.res < SMALL_M;
+  const up = prefs.sharp && !small && acc.n <= 1.6e6;
+  const ages = ageClasses(res, acc, now);
+  const ageC = ageCanvas(ages.cls, grid.width, grid.height);
+  const newestTxt = fmtDay(acc.dates[newestP]);
+  const commonRows = [
+    ['Periodo analizado', `${fmtDay(start)} al ${fmtDay(now)}${extStart ? `; huecos completados con pasadas desde ${fmtDay(extStart)}` : ''}`],
+    ['Dato más reciente', `${newestTxt}, cubre ${pctOf(perPass.get(newestP))}% del área`],
+    ['Fechas que aportan', `${datesTxt}${byDate.length > 5 ? ` y ${byDate.length - 5} más` : ''}`],
+    ['Pasadas revisadas', `${reviewed} de Sentinel-2; ${acc.used.size} aportaron píxeles despejados`],
+    ['Cobertura sin nubes', `${pctOf(covered)}%${gaps ? ` (sin dato despejado: ${pctOf(gaps)}%, rayado en gris)` : ''}`],
+    ['Método', `Compuesto multitemporal, ${MODES[prefs.mode].label}. Nubes, cirros y sombras por máscara SCL ampliada 20 m, más control temporal de bruma.`],
+    ['Color', COLOR_TXT[prefs.color]],
+  ];
+  const attribution = `Contiene datos Copernicus Sentinel modificados ${now.getFullYear()} (ESA), vía Earth Search (Element 84, AWS). Procesado con Mirador Satelital.`;
+  const generated = `Generado el ${fmtDate.format(now)}, ${fmtTime.format(now)}`;
+  const out = [];
+
+  // Lámina Sentinel-2
+  const rgba = toRGBA(res, acc.n, prefs.color, ch);
+  const base = imageCanvas(rgba, grid.width, grid.height);
+  const enh = enhancedCanvas(base, up);
+  const f = up ? 2 : 1;
+  const sheet = drawSheet({
+    img: enh,
+    grid,
+    places: prefs.places ? placesIn(grid).map((p) => ({ ...p, px: p.px * f, py: p.py * f })) : [],
+    age: ageC,
+    ageCounts: ages.counts,
+    meta: {
+      title, org: prefs.org, note, generated,
+      subtitle: `Sentinel-2 L2A · compuesto sin nubes · dato más reciente ${newestTxt}`,
+      rows: [
+        ...commonRows,
+        ['Resolución', `${grid.res} m por píxel${up ? '; presentada al doble con remuestreo y realce de bordes (no agrega detalle real)' : ''}${small ? '. Área menor a 1,5 km: a esta escala Sentinel-2 se ve borroso' : ''}`],
+        areaRow(grid, bbox),
+      ],
+      attribution: attribution + ' A 10 m no se distinguen vehículos ni personas.',
+    },
+  });
+  out.push({ kind: 's2', label: 'Sentinel-2 sin nubes (actual, 10 m)', sheet, enh, rgba, grid, bbox, title, suffix: 's2', summary: `Sin nubes ${pctOf(covered)}% · dato más reciente ${newestTxt} · ${acc.used.size} pasadas` });
+
+  // Lámina IA
+  if (prefs.ai) {
+    if (acc.n > AI_MAX_PX) {
+      toast('IA omitida: el área supera 3 × 3 km', 4000);
+    } else {
+      setProgress(0, 1, 'IA: cargando el modelo (solo la primera vez, unos 20 MB)…');
+      const sr = await superResolve(res, grid, { signal, onProgress: (d, t) => setProgress(d, t, `IA: procesando bloque ${d} de ${t}`) });
+      const n4 = sr.grid.width * sr.grid.height;
+      const rgba4 = toRGBA(sr.result, n4, prefs.color, ch);
+      const base4 = imageCanvas(rgba4, sr.grid.width, sr.grid.height);
+      const enh4 = stamp(enhancedCanvas(base4, false), 'IA · detalle estimado');
+      const sheet4 = drawSheet({
+        img: enh4,
+        grid: sr.grid,
+        places: prefs.places ? placesIn(sr.grid) : [],
+        age: ageC,
+        ageCounts: ages.counts,
+        meta: {
+          title, org: prefs.org, note, generated,
+          subtitle: `Sentinel-2 L2A · sin nubes · superresolución IA 2,5 m · dato más reciente ${newestTxt}`,
+          rows: [
+            ...commonRows,
+            ['Superresolución IA', 'SEN2SRLite (ESA OpenSR, licencia MIT) amplía las bandas de 10 m a 2,5 m y conserva las frecuencias bajas del satélite. El detalle fino es una estimación del modelo: no usar para medir, contar objetos ni como evidencia única.'],
+            ['Resolución', `${sr.grid.res} m por píxel (estimada por IA a partir de ${grid.res} m)`],
+            areaRow(sr.grid, bbox),
+          ],
+          attribution: attribution + ' Superresolución: SEN2SR (ESA OpenSR).',
+        },
+      });
+      out.push({ kind: 'ai', label: 'Sentinel-2 + IA (2,5 m, detalle estimado)', sheet: sheet4, enh: enh4, rgba: rgba4, grid: sr.grid, bbox, title, suffix: 'ia', summary: `IA 2,5 m · dato más reciente ${newestTxt}` });
+    }
+  }
+  return out;
+}
+
+// ---- Detalle Esri Wayback ----
+const WB_STEPS = [0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 40, 60];
+async function buildWayback(prefs, bbox, title, note, signal, now) {
+  setProgress(0, 1, 'Detalle Esri: buscando versión…');
+  const lon = (bbox[0] + bbox[2]) / 2, lat = (bbox[1] + bbox[3]) / 2;
+  const items = R.wbItems?.length ? R.wbItems : await waybackItems();
+  const item = items.find((x) => String(x.releaseNum) === prefs.wb) || items[0];
+  const m0 = await metaAt(lon, lat, 17, item.releaseNum, signal);
+  const srcRes = m0?.resolution || 0.5;
+  const steps = WB_STEPS.filter((r) => r >= srcRes * 0.8);
+  const grid = planGrid(bbox, 5e6, steps.length ? steps : WB_STEPS);
+  const z = pickZoom(bbox, lat, srcRes);
+  const { rgba, failed, tiles } = await renderArea(item, grid, z, { signal, onProgress: (d, t) => setProgress(d, t, `Detalle Esri: tesela ${d} de ${t}`) });
+  // Fechas de captura en el centro y en cuatro puntos interiores.
+  const pts = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]].map(([a, b]) => [bbox[0] + (bbox[2] - bbox[0]) * a, bbox[1] + (bbox[3] - bbox[1]) * b]);
+  const metas = (await Promise.all(pts.map(([x, y]) => metaAt(x, y, Math.min(z, 18), item.releaseNum, signal)))).filter((m) => m?.date);
+  const uniq = [...new globalThis.Map(metas.map((m) => [`${m.date.toISOString().slice(0, 10)}|${m.provider}`, m])).values()].sort((a, b) => b.date - a.date);
+  const dateTxt = uniq.length ? uniq.map((m) => `${fmtDayUTC(m.date)} (${m.provider || 's/d'}${m.resolution ? `, ${m.resolution} m` : ''})`).join('; ') : 'sin metadatos para esta zona';
+  const oldest = uniq.length ? uniq[uniq.length - 1].date : null;
+  const months = oldest ? Math.round((now - oldest) / (30.44 * 86400000)) : null;
+  const providers = [...new Set(uniq.map((m) => m.provider).filter(Boolean))].join(', ') || 'Maxar y otros';
+  const base = imageCanvas(rgba, grid.width, grid.height);
+  const sheet = drawSheet({
+    img: base,
+    grid,
+    places: prefs.places ? placesIn(grid) : [],
+    age: null,
+    ageCounts: null,
+    meta: {
+      title, org: prefs.org, note,
+      generated: `Generado el ${fmtDate.format(now)}, ${fmtTime.format(now)}`,
+      subtitle: `Detalle Esri World Imagery · captura ${uniq.length ? fmtDayUTC(uniq[0].date) : 's/d'} · NO es imagen actual`,
+      rows: [
+        ['Fuente', `Esri World Imagery, versión Wayback ${item.releaseDateLabel}`],
+        ['Fecha de captura', dateTxt],
+        ['Antigüedad', months != null ? `${months} meses al ${fmtDay(now)}. Para el estado actual usa la lámina Sentinel-2.` : 'desconocida'],
+        ['Resolución', `origen ${srcRes} m; presentada a ${grid.res} m por píxel`],
+        areaRow(grid, bbox),
+        ...(failed ? [['Aviso', `${failed} de ${tiles} teselas no se descargaron (gris)`]] : []),
+      ],
+      attribution: `Imagen: Esri World Imagery (${providers}, Earthstar Geographics y comunidad SIG), archivo Wayback. Procesado con Mirador Satelital.`,
+    },
+  });
+  return { kind: 'wb', label: `Detalle Esri (captura ${uniq.length ? fmtDayUTC(uniq[0].date) : 's/d'})`, sheet, enh: base, rgba, grid, bbox, title, suffix: 'detalle', summary: `Detalle ${srcRes} m · captura ${uniq.length ? fmtDayUTC(uniq[0].date) : 's/d'}` };
+}
+
 $('#rpGo').addEventListener('click', async () => {
   if (R.running) return;
   if (!navigator.onLine) {
@@ -1150,139 +1430,86 @@ $('#rpGo').addEventListener('click', async () => {
   const bbox = areaBBox();
   const title = $('#rpTitle').value.trim() || S.place?.name || 'Zona';
   const note = $('#rpNote').value.trim();
-  const bandset = prefs.color === 'infrared' ? 'infrared' : 'rgb';
-  const grid = planGrid(bbox, prefs.mode === 'clean' ? 1e6 : 1.5e6);
-  const acc = new Accumulator(grid, prefs.mode);
   const ctrl = new AbortController();
   R.running = ctrl;
   $('#rpGo').classList.add('busy');
   $('#rpProgress').hidden = false;
-  $('#rpResult').hidden = true;
-  setProgress(0, 1, 'Buscando pasadas de Sentinel-2…');
+  $('#rpResults').innerHTML = '';
   const now = new Date();
-  const start = new Date(now.getTime() - prefs.days * 86400000);
-  let extStart = null;
-  let reviewed = 0;
+  const results = [];
   try {
-    const scenes = await searchArea({ bbox, start: start.toISOString().slice(0, 19) + 'Z', end: now.toISOString().slice(0, 19) + 'Z', collection: S.settings.collection, signal: ctrl.signal });
-    if (!scenes.length) throw new Error('No hay pasadas en ese periodo');
-    const st = await accumulate(acc, scenes, {
-      bandset,
-      signal: ctrl.signal,
-      onProgress: (p) => setProgress(p.done, p.total, p.msg, p.coverage),
-    });
-    reviewed += st.reviewed;
-    if (prefs.extend && acc.coverage() < 0.998 && prefs.days < 365) {
-      extStart = new Date(now.getTime() - 365 * 86400000);
-      setProgress(0, 1, 'Quedan huecos: buscando pasadas más antiguas…', acc.coverage());
-      const older = await searchArea({ bbox, start: extStart.toISOString().slice(0, 19) + 'Z', end: start.toISOString().slice(0, 19) + 'Z', collection: S.settings.collection, signal: ctrl.signal });
-      const st2 = await accumulate(acc, older, {
-        bandset,
-        signal: ctrl.signal,
-        passOffset: st.passCount,
-        onlyEmpty: true,
-        stopCoverage: 0.999,
-        onProgress: (p) => setProgress(p.done, p.total, `Completando huecos · ${p.msg}`, p.coverage),
-      });
-      reviewed += st2.reviewed;
-    }
-    setProgress(1, 1, 'Armando la imagen…', acc.coverage());
-    await new Promise((r) => setTimeout(r, 30));
-    if (!acc.used.size) throw new Error('Todas las pasadas del periodo tienen nubes en el área. Amplía el periodo o usa el radar.');
-    const res = acc.finalize(2, bandset === 'infrared' ? 1 : 0);
-    const rgba = toRGBA(res, acc.n, prefs.color);
-    const base = imageCanvas(rgba, grid.width, grid.height);
-    const up = prefs.sharp && acc.n <= 1.6e6;
-    const enh = enhancedCanvas(base, up);
-    const f = up ? 2 : 1;
-    const ages = ageClasses(res, acc, now);
-    const ageC = ageCanvas(ages.cls, grid.width, grid.height);
-
-    // Estadísticas por fecha
-    const perPass = new globalThis.Map();
-    for (let i = 0; i < acc.n; i++) if (res.newest[i] >= 0) perPass.set(res.newest[i], (perPass.get(res.newest[i]) || 0) + 1);
-    const byDate = [...perPass.entries()].sort((a, b) => a[0] - b[0]);
-    const newestP = byDate[0][0];
-    const pctOf = (c) => ((c / acc.n) * 100).toLocaleString('es-PE', { maximumFractionDigits: 1 });
-    const covered = res.valid.reduce((a, v) => a + v, 0);
-    const gaps = acc.n - covered;
-    const datesTxt = [...byDate]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([p, c]) => `${fmtDay(acc.dates[p])} (${pctOf(c)}%)`)
-      .join(', ');
-    const [cLon, cLat] = [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
-    const zone = grid.epsg % 100;
-    const colorTxt = { enhanced: 'Natural (bandas 4-3-2) con realce de contraste por percentiles', natural: 'Natural (bandas 4-3-2) sin realce', infrared: 'Infrarrojo (bandas 8-4-3)' }[prefs.color];
-    const rows = [
-      ['Periodo analizado', `${fmtDay(start)} al ${fmtDay(now)}${extStart ? `; huecos completados con pasadas desde ${fmtDay(extStart)}` : ''}`],
-      ['Dato más reciente', `${fmtDay(acc.dates[newestP])}, cubre ${pctOf(perPass.get(newestP))}% del área`],
-      ['Fechas que aportan', `${datesTxt}${byDate.length > 5 ? ` y ${byDate.length - 5} más` : ''}`],
-      ['Pasadas revisadas', `${reviewed} de Sentinel-2; ${acc.used.size} aportaron píxeles despejados`],
-      ['Cobertura sin nubes', `${pctOf(covered)}%${gaps ? ` (sin dato despejado: ${pctOf(gaps)}%, rayado en gris)` : ''}`],
-      ['Método', `Compuesto multitemporal, ${MODES[prefs.mode].label}. Nubes, cirros y sombras por máscara SCL ampliada 20 m, más control temporal de bruma.`],
-      ['Color', colorTxt],
-      ['Resolución', `${grid.res} m por píxel${up ? '; presentada al doble con remuestreo y realce de bordes (no agrega detalle real)' : ''}`],
-      ['Área y referencia', `${((grid.width * grid.res) / 1000).toFixed(1)} × ${((grid.height * grid.res) / 1000).toFixed(1)} km · WGS 84 / UTM ${zone}${cLat < 0 ? 'S' : 'N'} (EPSG:${grid.epsg}) · centro ${cLat.toFixed(5)}, ${cLon.toFixed(5)}`],
-    ];
-    const places = [];
-    if (prefs.places) {
-      const code = `EPSG:${grid.epsg}`;
-      ensureProj(grid.epsg);
-      for (const p of S.places) {
-        const [x, y] = proj4('EPSG:4326', code, [p.lon, p.lat]);
-        const px = (x - grid.x0) / grid.res, py = (grid.y0 - y) / grid.res;
-        if (px >= 0 && py >= 0 && px < grid.width && py < grid.height) places.push({ name: p.name, px: px * f, py: py * f });
+    if (prefs.source !== 'sentinel') {
+      try {
+        results.push(await buildWayback(prefs, bbox, title, note, ctrl.signal, now));
+      } catch (err) {
+        if (err.name === 'AbortError') throw err;
+        if (prefs.source === 'wayback') throw err;
+        toast(`Detalle Esri no disponible: ${err.message}`, 5000);
       }
     }
-    const meta = {
-      title,
-      org: prefs.org,
-      note,
-      subtitle: `Sentinel-2 L2A · compuesto sin nubes · dato más reciente ${fmtDay(acc.dates[newestP])}`,
-      generated: `Generado el ${fmtDate.format(now)}, ${fmtTime.format(now)}`,
-      rows,
-      attribution: `Contiene datos Copernicus Sentinel modificados ${now.getFullYear()} (ESA), vía Earth Search (Element 84, AWS). Procesado con Mirador Satelital. A 10 m no se distinguen vehículos ni personas.`,
-    };
-    const sheet = drawSheet({ img: enh, grid, places, age: ageC, ageCounts: ages.counts, meta });
-    const jpg = await canvasBlob(sheet, 'image/jpeg', 0.9);
+    if (prefs.source !== 'wayback') results.push(...(await buildSentinel(prefs, bbox, title, note, ctrl.signal, now)));
     const name = `mirador_${slug(title)}_${now.toISOString().slice(0, 10)}`;
-    R.last = { grid, rgba, enh, sheet, name, title, bbox };
-    if (R.previewUrl) URL.revokeObjectURL(R.previewUrl);
-    R.previewUrl = URL.createObjectURL(jpg);
-    $('#rpPreview').src = R.previewUrl;
-    $('#rpSummary').textContent = `Sin nubes ${pctOf(covered)}% · dato más reciente ${fmtDay(acc.dates[newestP])} · ${acc.used.size} pasadas usadas`;
-    $('#rpResult').hidden = false;
-    $('#rpProgress').hidden = true;
-    // Historial
-    const thumb = document.createElement('canvas');
-    thumb.width = 280;
-    thumb.height = Math.round((280 * sheet.height) / sheet.width);
-    thumb.getContext('2d').drawImage(sheet, 0, 0, thumb.width, thumb.height);
-    await reportsRepo.put({ id: newId(), created: Date.now(), title, name, summary: $('#rpSummary').textContent, jpg, thumb: thumb.toDataURL('image/jpeg', 0.7) });
+    for (const r of results) {
+      r.name = `${name}_${r.suffix}`;
+      r.jpg = await canvasBlob(r.sheet, 'image/jpeg', 0.9);
+      const thumb = document.createElement('canvas');
+      thumb.width = 280;
+      thumb.height = Math.round((280 * r.sheet.height) / r.sheet.width);
+      thumb.getContext('2d').drawImage(r.sheet, 0, 0, thumb.width, thumb.height);
+      await reportsRepo.put({ id: newId(), created: Date.now(), title: `${title} · ${r.label}`, name: r.name, summary: r.summary, jpg: r.jpg, thumb: thumb.toDataURL('image/jpeg', 0.7) });
+    }
     const all = await reportsRepo.all();
-    for (const old of all.slice(12)) await reportsRepo.remove(old.id);
+    for (const old of all.slice(15)) await reportsRepo.remove(old.id);
+    if (R.layer) {
+      map.removeLayer(R.layer);
+      R.layer = null;
+    }
+    R.results.forEach((r) => r.url && URL.revokeObjectURL(r.url));
+    R.results = results;
+    renderResults();
     renderHistory();
+    $('#rpProgress').hidden = true;
     if ($('#reportModal').hidden) toast('Informe listo · toca ✦ para descargarlo', 5000);
-    else $('#rpResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else $('#rpResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
     console.error(err);
     $('#rpProgress').hidden = true;
-    toast(err.name === 'AbortError' ? 'Generación cancelada' : `No se pudo generar: ${err.message}`, 5000);
+    toast(err.name === 'AbortError' ? 'Generación cancelada' : `No se pudo generar: ${err.message}`, 6000);
   } finally {
     R.running = null;
     $('#rpGo').classList.remove('busy');
   }
 });
 
-function toggleReportLayer() {
-  const L = R.last;
+function renderResults() {
+  $('#rpResults').innerHTML = R.results
+    .map((r, i) => {
+      r.url = URL.createObjectURL(r.jpg);
+      return `<div class="resCard" data-i="${i}"><h4>${escapeHtml(r.label)}</h4>
+      <img class="preview" src="${r.url}" alt="Vista previa de la lámina">
+      <p class="mono small">${escapeHtml(r.summary)}</p>
+      <div class="grid2">
+        <button class="btn" data-rp="sheetPng">Lámina PNG</button>
+        <button class="btn" data-rp="sheetJpg">Lámina JPG</button>
+        <button class="btn ghost" data-rp="imgPng">Imagen sola PNG</button>
+        <button class="btn ghost" data-rp="tif">GeoTIFF (QGIS)</button>
+        <button class="btn ghost" data-rp="share">Compartir lámina</button>
+        <button class="btn ghost" data-rp="map">Ver en el mapa</button>
+      </div></div>`;
+    })
+    .join('');
+}
+
+function toggleReportLayer(i) {
+  const L = R.results[i];
   if (!L) return;
   if (R.layer) {
     map.removeLayer(R.layer);
     R.layer = null;
-    toast('Imagen quitada del mapa');
-    return;
+    if (R.layerIdx === i) {
+      toast('Imagen quitada del mapa');
+      return;
+    }
   }
   ensureProj(L.grid.epsg);
   const g = L.grid;
@@ -1292,29 +1519,31 @@ function toggleReportLayer() {
       url: L.enh.toDataURL('image/jpeg', 0.92),
       imageExtent: [g.x0, g.y0 - g.height * g.res, g.x0 + g.width * g.res, g.y0],
       projection: `EPSG:${g.epsg}`,
-      attributions: S2_ATTR,
+      attributions: L.kind === 'wb' ? ESRI_ATTR : S2_ATTR,
     }),
   });
+  R.layerIdx = i;
   map.addLayer(R.layer);
   showFrameOnMap(L.bbox, true);
   closeModal();
-  toast('Imagen sin nubes en el mapa · toca ✦ y "Ver en el mapa" para quitarla', 4000);
+  toast('Imagen en el mapa · toca ✦ y "Ver en el mapa" para quitarla', 4000);
 }
 
-$('#rpResult').addEventListener('click', async (e) => {
+$('#rpResults').addEventListener('click', async (e) => {
   const act = e.target.closest('[data-rp]')?.dataset.rp;
-  const L = R.last;
+  const i = Number(e.target.closest('.resCard')?.dataset.i);
+  const L = R.results[i];
   if (!act || !L) return;
-  if (act === 'map') return toggleReportLayer();
+  if (act === 'map') return toggleReportLayer(i);
   const btn = e.target.closest('button');
   btn.classList.add('busy');
   try {
     let msg = '';
     if (act === 'sheetPng') msg = await saveBlob(await canvasBlob(L.sheet, 'image/png'), `${L.name}_lamina.png`);
-    else if (act === 'sheetJpg') msg = await saveBlob(await canvasBlob(L.sheet, 'image/jpeg', 0.92), `${L.name}_lamina.jpg`);
+    else if (act === 'sheetJpg') msg = await saveBlob(L.jpg, `${L.name}_lamina.jpg`);
     else if (act === 'imgPng') msg = await saveBlob(await canvasBlob(L.enh, 'image/png'), `${L.name}_imagen.png`);
     else if (act === 'tif') msg = await saveBlob(geotiffBlob(L.rgba, L.grid), `${L.name}_utm${L.grid.epsg % 100}.tif`);
-    else if (act === 'share') msg = await shareBlob(await canvasBlob(L.sheet, 'image/jpeg', 0.92), `${L.name}_lamina.jpg`, L.title);
+    else if (act === 'share') msg = await shareBlob(L.jpg, `${L.name}_lamina.jpg`, L.title);
     if (msg) toast(msg, 4000);
   } catch (err) {
     toast('No se pudo guardar: ' + err.message);
@@ -1358,6 +1587,58 @@ $('#rpHistory').addEventListener('click', async (e) => {
   }
 });
 
+// ---------- Fondo Esri por versión (Wayback) ----------
+let wbInfoTimer;
+async function fillWbReleases() {
+  const c = toLonLat(map.getView().getCenter());
+  const sel = $('#wbRelease');
+  sel.hidden = false;
+  if (!S.wbList) {
+    sel.innerHTML = '<option>Buscando versiones…</option>';
+    try {
+      S.wbList = await localItems(c[0], c[1], Math.min(17, Math.round(map.getView().getZoom())));
+    } catch {
+      sel.innerHTML = '<option>Sin conexión con Esri Wayback</option>';
+      return;
+    }
+  }
+  sel.innerHTML = S.wbList.map((it, i) => `<option value="${it.releaseNum}">${i === 0 ? 'Más reciente · ' : ''}versión ${it.releaseDateLabel}</option>`).join('');
+  if (S.wbRelease && S.wbList.some((it) => it.releaseNum === S.wbRelease)) sel.value = String(S.wbRelease);
+  setWaybackBase(Number(sel.value));
+}
+
+function setWaybackBase(releaseNum) {
+  const it = S.wbList?.find((x) => x.releaseNum === releaseNum) || S.wbList?.[0];
+  if (!it) return;
+  S.wbRelease = it.releaseNum;
+  baseLayers.wayback.setSource(new XYZ({ url: tileTemplate(it), maxZoom: 19, crossOrigin: 'anonymous', attributions: `Esri World Imagery Wayback ${it.releaseDateLabel}` }));
+  baseLayers.wayback.setVisible(S.base === 'wayback');
+  updateBaseInfo();
+}
+
+function updateBaseInfo() {
+  clearTimeout(wbInfoTimer);
+  const el = $('#wbInfo');
+  if (S.base !== 'wayback' && S.base !== 'esri') {
+    el.textContent = '';
+    return;
+  }
+  wbInfoTimer = setTimeout(async () => {
+    const rel = S.base === 'wayback' ? S.wbRelease : (await latestItem().catch(() => null))?.releaseNum;
+    if (!rel) return;
+    const [lon, lat] = toLonLat(map.getView().getCenter());
+    const m = await metaAt(lon, lat, Math.min(19, Math.round(map.getView().getZoom())), rel);
+    el.textContent = m?.date ? `Fondo en el centro: captura ${fmtDayUTC(m.date)} · ${m.provider || ''}${m.resolution ? ` · ${m.resolution} m` : ''}` : '';
+  }, 500);
+}
+map.on('moveend', () => {
+  if (!$('#layersModal').hidden) updateBaseInfo();
+});
+$('#wbRelease').addEventListener('change', (e) => {
+  setWaybackBase(Number(e.target.value));
+  saveUiPrefs();
+});
+
 // ---------- Conexión ----------
 function updateOnline() {
   $('#offline').hidden = navigator.onLine;
@@ -1381,6 +1662,8 @@ async function init() {
     labelsLayer.setVisible(!!ui.labels);
     baseLayers.esri.setVisible(S.base === 'esri');
     baseLayers.osm.setVisible(S.base === 'osm');
+    S.wbRelease = ui.wbRelease;
+    if (S.base === 'wayback') fillWbReleases().catch(() => {});
   }
   gibsLayer.setSource(gibsSource());
   updatePadding();

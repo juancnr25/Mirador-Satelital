@@ -9,6 +9,9 @@ PWA para ver imágenes satelitales recientes de cualquier punto del planeta, má
 - **Vista diaria NASA** (VIIRS/MODIS, 375 m) para nubes, humo y crecidas regionales.
 - **Informe sin nubes (✦):** arma una imagen limpia del área encuadrada juntando, píxel por píxel, las pasadas despejadas más recientes. Máscara SCL ampliada 20 m y control de bruma y sombra por bloques de 160 m (conserva obras nuevas y techos brillantes). Completa huecos con pasadas de hasta 1 año si hace falta.
 - **Lámina para informes:** título, empresa, nota, grilla UTM, escala gráfica, norte, lugares guardados, mapa de antigüedad del dato y ficha técnica. Se descarga como PNG, JPG, imagen sola o GeoTIFF georreferenciado (QGIS, Google Earth Pro). En el APK se guarda en Documentos/Mirador.
+- **Detalle Esri (Wayback):** imagen de 0,3 a 1 m con la fecha de captura de cada zona impresa en la lámina. Más nítida pero no actual; sirve para ubicar estructuras. También como fondo del mapa por versión, en Capas.
+- **Superresolución IA (opcional):** SEN2SRLite (ESA OpenSR, MIT) amplía Sentinel-2 de 10 m a 2,5 m en el propio equipo con ONNX Runtime Web. La red va en `public/models/sen2sr_rgbn_x4.onnx`; la restricción de Fourier que conserva las frecuencias bajas del satélite se aplica en `src/sr.js`. La lámina sale rotulada "detalle estimado por IA". El modelo se regenera con el workflow "Preparar modelo IA".
+- **Aviso de área chica:** bajo 1,5 km de lado, Sentinel-2 se ve borroso; la app avisa y sugiere el detalle Esri o la IA.
 - **Encuadres guardados** para repetir la misma zona cada mes; historial de los últimos 12 informes.
 - **Exportar** la vista del mapa como PNG con fecha, satélite y coordenadas.
 - Lugares guardados (Malvinas, Iquitos y Lima precargados), por GPS, por centro del mapa o por coordenadas.

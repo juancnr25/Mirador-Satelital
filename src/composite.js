@@ -33,7 +33,7 @@ function defOf(epsg) {
 const RES_STEPS = [10, 20, 40, 60, 80, 100, 120, 160, 200, 300, 400];
 
 // Rejilla de salida en UTM a partir de un rectángulo geográfico [O, S, E, N].
-export function planGrid(bboxLL, maxPx = 1500000) {
+export function planGrid(bboxLL, maxPx = 1500000, steps = RES_STEPS) {
   const [w, s, e, n] = bboxLL;
   const epsg = utmEpsgFor((w + e) / 2, (s + n) / 2);
   const code = defOf(epsg);
@@ -45,7 +45,7 @@ export function planGrid(bboxLL, maxPx = 1500000) {
   const ys = pts.map((p) => p[1]);
   const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
   const area = (maxx - minx) * (maxy - miny);
-  let res = RES_STEPS.find((r) => area / (r * r) <= maxPx) || RES_STEPS[RES_STEPS.length - 1];
+  let res = steps.find((r) => area / (r * r) <= maxPx) || steps[steps.length - 1];
   const x0 = Math.floor(minx / res) * res;
   const y0 = Math.ceil(maxy / res) * res;
   const width = Math.max(8, Math.ceil((maxx - x0) / res));
@@ -95,7 +95,8 @@ export function makeMapper(grid, epsg) {
 
 // Acumulador de observaciones despejadas por píxel (memoria acotada).
 export class Accumulator {
-  constructor(grid, modeKey) {
+  constructor(grid, modeKey, nb = 3) {
+    this.nb = nb;
     const mode = MODES[modeKey] || MODES.balanced;
     this.grid = grid;
     this.K = mode.K;
@@ -103,7 +104,7 @@ export class Accumulator {
     this.modeKey = modeKey;
     const n = grid.width * grid.height;
     this.n = n;
-    this.obs = new Uint16Array(n * this.M * 3);
+    this.obs = new Uint16Array(n * this.M * nb);
     this.date = new Uint16Array(n * this.M);
     this.cnt = new Uint8Array(n);
     this.last = new Int32Array(n).fill(-1);
@@ -171,15 +172,16 @@ export class Accumulator {
   add(pass, dateIso, mapper, mask, bands) {
     const { width: W, height: H } = this.grid;
     const M = this.M;
+    const NB = this.nb;
     let added = 0;
     for (let py = 0; py < H; py++) {
       for (let px = 0; px < W; px++) {
         const i = py * W + px;
         if (!mask[i]) continue;
         const [tx, ty] = mapper.at(px, py);
-        const vals = [0, 0, 0];
+        const vals = new Array(NB).fill(0);
         let ok = true;
-        for (let b = 0; b < 3; b++) {
+        for (let b = 0; b < NB; b++) {
           const B = bands[b];
           const sx = Math.floor((tx - B.x0) / B.res);
           const sy = Math.floor((B.y1 - ty) / B.res);
@@ -191,10 +193,8 @@ export class Accumulator {
         }
         if (!ok) continue;
         const c = this.cnt[i];
-        const o = (i * M + c) * 3;
-        this.obs[o] = vals[0];
-        this.obs[o + 1] = vals[1];
-        this.obs[o + 2] = vals[2];
+        const o = (i * M + c) * NB;
+        for (let b = 0; b < NB; b++) this.obs[o + b] = vals[b];
         this.date[i * M + c] = pass;
         this.cnt[i] = c + 1;
         this.last[i] = pass;
@@ -215,7 +215,7 @@ export class Accumulator {
   // Así una obra nueva o un techo brillante, que ocupan pocos píxeles, se conservan.
   // hazeBand/redBand: índices de banda (color natural: 2 y 0; infrarrojo: 2 y 1).
   finalize(hazeBand = 2, redBand = 0) {
-    const { n, M, K, grid } = this;
+    const { n, M, K, grid, nb: NB } = this;
     const W = grid.width;
     const BS = 16;
     const bw = Math.ceil(W / BS), bh = Math.ceil(grid.height / BS), nb = bw * bh;
@@ -231,9 +231,9 @@ export class Accumulator {
       return len % 2 ? t[(len - 1) >> 1] : (t[len / 2 - 1] + t[len / 2]) / 2;
     };
     const load = (i, c) => {
-      const base = i * M * 3;
+      const base = i * M * NB;
       for (let k = 0; k < c; k++) {
-        const o = base + k * 3;
+        const o = base + k * NB;
         hz[k] = this.obs[o + hazeBand] - 0.5 * this.obs[o + redBand];
         sm[k] = this.obs[o] + this.obs[o + 1] + this.obs[o + 2];
       }
@@ -262,14 +262,14 @@ export class Accumulator {
       if (sumR[q] / cntB[q] < 0.7) dark[q] = 1;
     }
     // 2) Selección y mezcla.
-    const out = new Float32Array(n * 3);
+    const out = new Float32Array(n * NB);
     const valid = new Uint8Array(n);
     const newest = new Int32Array(n).fill(-1);
     const acc = new Int32Array(M);
     for (let i = 0; i < n; i++) {
       const c = this.cnt[i];
       if (!c) continue;
-      const base = i * M * 3;
+      const base = i * M * NB;
       let na = 0;
       if (c >= 2) {
         load(i, c);
@@ -287,21 +287,21 @@ export class Accumulator {
       }
       const take = Math.min(K, na);
       if (K >= 5 && take >= 3) {
-        for (let b = 0; b < 3; b++) {
-          for (let t = 0; t < take; t++) tmp[t] = this.obs[base + acc[t] * 3 + b];
-          out[i * 3 + b] = med(tmp, take);
+        for (let b = 0; b < NB; b++) {
+          for (let t = 0; t < take; t++) tmp[t] = this.obs[base + acc[t] * NB + b];
+          out[i * NB + b] = med(tmp, take);
         }
       } else {
-        for (let b = 0; b < 3; b++) {
+        for (let b = 0; b < NB; b++) {
           let sum = 0;
-          for (let t = 0; t < take; t++) sum += this.obs[base + acc[t] * 3 + b];
-          out[i * 3 + b] = sum / take;
+          for (let t = 0; t < take; t++) sum += this.obs[base + acc[t] * NB + b];
+          out[i * NB + b] = sum / take;
         }
       }
       valid[i] = 1;
       newest[i] = this.date[i * M + acc[0]];
     }
-    return { rgb: out, valid, newest };
+    return { rgb: out, valid, newest, nb: NB };
   }
 }
 
@@ -359,7 +359,7 @@ function groupByPass(scenes) {
   return [...map.values()].sort((a, b) => (a.dt < b.dt ? 1 : -1));
 }
 
-const BANDSETS = { rgb: ['red', 'green', 'blue'], infrared: ['nir', 'red', 'green'] };
+export const BANDSETS = { rgb: ['red', 'green', 'blue'], infrared: ['nir', 'red', 'green'], rgbn: ['red', 'green', 'blue', 'nir'] };
 
 // Recorre las pasadas (de la más nueva a la más vieja) y llena el acumulador.
 // Devuelve estadísticas. onProgress({done, total, pass, coverage, msg}).
@@ -443,8 +443,10 @@ function percentile(hist, total, q) {
 
 // Convierte reflectancias (x10000) a RGBA de 8 bits.
 // style: 'enhanced' (estiramiento por percentiles + saturación), 'natural' (fijo), 'infrared'.
-export function toRGBA(result, n, style = 'enhanced') {
+// ch: índices de banda que van a rojo, verde y azul; nb: bandas por píxel.
+export function toRGBA(result, n, style = 'enhanced', ch = [0, 1, 2]) {
   const { rgb, valid } = result;
+  const NB = result.nb || 3;
   const out = new Uint8ClampedArray(n * 4);
   let lo = [0, 0, 0], hi = 2500, gamma = 0.8, sat = 1;
   if (style !== 'natural') {
@@ -453,7 +455,7 @@ export function toRGBA(result, n, style = 'enhanced') {
     for (let i = 0; i < n; i++) {
       if (!valid[i]) continue;
       tot++;
-      for (let b = 0; b < 3; b++) hists[b][Math.min(4095, rgb[i * 3 + b] >> 2)]++;
+      for (let b = 0; b < 3; b++) hists[b][Math.min(4095, Math.max(0, rgb[i * NB + ch[b]]) >> 2)]++;
     }
     if (tot > 50) {
       lo = hists.map((h) => percentile(h, tot, 0.005) * 4);
@@ -468,9 +470,10 @@ export function toRGBA(result, n, style = 'enhanced') {
   for (let i = 0; i < n; i++) {
     const o = i * 4;
     if (!valid[i]) continue;
-    let r = Math.max(0, Math.min(1, (rgb[i * 3] - lo[0]) / hi));
-    let g = Math.max(0, Math.min(1, (rgb[i * 3 + 1] - lo[1]) / hi));
-    let b = Math.max(0, Math.min(1, (rgb[i * 3 + 2] - lo[2]) / hi));
+    const q = i * NB;
+    let r = Math.max(0, Math.min(1, (rgb[q + ch[0]] - lo[0]) / hi));
+    let g = Math.max(0, Math.min(1, (rgb[q + ch[1]] - lo[1]) / hi));
+    let b = Math.max(0, Math.min(1, (rgb[q + ch[2]] - lo[2]) / hi));
     r = lut[Math.round(r * 1024)]; g = lut[Math.round(g * 1024)]; b = lut[Math.round(b * 1024)];
     if (sat !== 1) {
       const l = 0.299 * r + 0.587 * g + 0.114 * b;

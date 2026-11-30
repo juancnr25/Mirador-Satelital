@@ -14,9 +14,11 @@
     "@capacitor/core": "^7.0.0",
     "@capacitor/filesystem": "^7.1.9",
     "@capacitor/share": "^7.0.4",
+    "@esri/wayback-core": "^2.0.0",
     "esbuild": "^0.28.2",
     "geotiff": "^3.1.0-beta.0",
     "ol": "^10.11.0",
+    "onnxruntime-web": "^1.31.1",
     "proj4": "^2.23.0"
   },
   "devDependencies": {

@@ -169,7 +169,7 @@ export function drawSheet({ img, grid, places = [], age, ageCounts, meta }) {
   ctx.fillStyle = '#374151';
   ctx.strokeStyle = '#111827';
   ctx.lineWidth = 2;
-  const dec = step < 1000 ? 1 : 0;
+  const dec = step % 1000 === 0 ? 0 : step % 100 === 0 ? 1 : 2;
   ctx.textAlign = 'center';
   for (let e = Math.ceil(grid.x0 / step) * step; e <= grid.x0 + spanX; e += step) {
     const x = ix + (e - grid.x0) * pxPerM;

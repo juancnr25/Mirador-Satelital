@@ -91,7 +91,10 @@
     <label class="radio"><input type="radio" name="mode" value="infrared"> Infrarrojo (vegetación en rojo, tala y suelo desnudo resaltan)</label>
     <label class="field">Opacidad de la escena <input id="sceneOpacity" type="range" min="0" max="100" value="100"></label>
     <h3>Mapa de fondo</h3>
-    <label class="radio"><input type="radio" name="base" value="esri"> Satélite Esri (referencia, fecha variable)</label>
+    <label class="radio"><input type="radio" name="base" value="esri"> Satélite Esri actual (fecha variable)</label>
+    <label class="radio"><input type="radio" name="base" value="wayback"> Esri por versión, con fecha de captura (Wayback)</label>
+    <select id="wbRelease" aria-label="Versión Wayback" hidden></select>
+    <p id="wbInfo" class="mono small areaInfo"></p>
     <label class="radio"><input type="radio" name="base" value="osm"> OpenStreetMap</label>
     <label class="radio"><input type="radio" name="base" value="none"> Ninguno</label>
     <label class="switch"><input id="labelsOn" type="checkbox"> Nombres y límites</label>
@@ -161,6 +164,20 @@
     <p class="small muted">Guarda el encuadre para repetir la misma zona cada mes y comparar informes.</p>
 
     <h3>Imagen</h3>
+    <label class="field">Fuente
+      <select id="rpSource">
+        <option value="sentinel">Sentinel-2 sin nubes: actual, 10 m</option>
+        <option value="wayback">Detalle Esri: 0,3 a 1 m, con fecha de captura (no actual)</option>
+        <option value="both">Ambas: detalle Esri + Sentinel-2 actual (2 láminas)</option>
+      </select>
+    </label>
+    <div id="rpWbBox" hidden>
+      <label class="field">Versión del detalle Esri
+        <select id="rpWb"><option value="">Más reciente</option></select>
+      </label>
+      <p id="rpWbInfo" class="mono small areaInfo"></p>
+    </div>
+    <div id="rpS2Box">
     <label class="field">Buscar pasadas de los últimos
       <select id="rpDays"><option value="30">30 días</option><option value="60">60 días</option><option value="90">90 días</option><option value="180">180 días</option><option value="365">1 año</option></select>
     </label>
@@ -180,6 +197,9 @@
     </label>
     <label class="switch"><input id="rpSharp" type="checkbox"> Mejorar nitidez (al doble con realce de bordes)</label>
     <label class="switch"><input id="rpExtend" type="checkbox"> Si quedan huecos nublados, completar con pasadas de hasta 1 año atrás</label>
+    <label class="switch"><input id="rpAI" type="checkbox"> Superresolución IA a 2,5 m (experimental)</label>
+    <p id="rpAINote" class="small muted">La IA (SEN2SR, ESA OpenSR) estima el detalle fino a partir de la imagen de 10 m y corre en tu equipo. Se agrega como lámina aparte, rotulada "detalle estimado por IA". Hasta 3 × 3 km.</p>
+    </div>
 
     <h3>Lámina</h3>
     <input id="rpTitle" type="text" placeholder="Título, ej.: Planta Malvinas, Lote 88" autocomplete="off">
@@ -195,19 +215,7 @@
       <button id="rpCancel" class="btn small ghost">Cancelar</button>
     </div>
 
-    <div id="rpResult" hidden>
-      <h3>Resultado</h3>
-      <img id="rpPreview" class="preview" alt="Vista previa de la lámina">
-      <p id="rpSummary" class="mono small"></p>
-      <div class="grid2">
-        <button class="btn" data-rp="sheetPng">Lámina PNG</button>
-        <button class="btn" data-rp="sheetJpg">Lámina JPG</button>
-        <button class="btn ghost" data-rp="imgPng">Imagen sola PNG</button>
-        <button class="btn ghost" data-rp="tif">GeoTIFF (QGIS)</button>
-        <button class="btn ghost" data-rp="share">Compartir lámina</button>
-        <button class="btn ghost" data-rp="map">Ver en el mapa</button>
-      </div>
-    </div>
+    <div id="rpResults"></div>
 
     <h3>Informes anteriores</h3>
     <ul id="rpHistory" class="history"></ul>
@@ -223,6 +231,8 @@
       <p><b>Comparar.</b> Toca ⇆ en otra fecha y desliza la barra: a la izquierda B, a la derecha A. Útil para ver avance de obras, erosión de ribera o tala.</p>
       <p><b>Fondo Esri.</b> Es el mosaico de alta resolución tipo Google Earth, con fecha desconocida y a veces de años atrás. Sirve de referencia, no como imagen actual.</p>
       <p><b>Informe sin nubes (✦).</b> Encuadra la zona en el mapa y genera. La app revisa las pasadas de la más nueva a la más vieja, guarda solo los píxeles despejados (descarta nube, sombra y un borde de 20 m alrededor) y compara las fechas entre sí para quitar la bruma que la máscara no ve. El mapa de antigüedad de la lámina muestra de qué fecha salió cada parte.</p>
+      <p><b>Detalle Esri (Wayback).</b> Imagen de 0,3 a 1 m de Maxar y otros proveedores, mucho más nítida pero no actual: la lámina imprime la fecha de captura de cada zona. Úsala para ubicar estructuras y Sentinel-2 para el estado actual.</p>
+      <p><b>Superresolución IA.</b> Opcional. El modelo SEN2SR amplía Sentinel-2 de 10 m a 2,5 m conservando los colores y formas grandes del satélite; el detalle fino es una estimación. Sirve para leer mejor caminos, claros y bordes; no para medir ni contar objetos.</p>
       <p><b>Infrarrojo.</b> La vegetación sana sale roja intensa; suelo desnudo, tala y construcciones salen celestes o grises. Ayuda a detectar cambios en el bosque.</p>
       <p class="small muted">Datos: Copernicus Sentinel (ESA) vía Earth Search de Element 84 y Microsoft Planetary Computer; NASA GIBS; Esri. Sin cuentas ni claves.</p>
     </div>
