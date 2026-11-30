@@ -1,0 +1,23 @@
+{
+  "name": "mirador-satelital",
+  "version": "1.0.0",
+  "description": "PWA de imágenes satelitales recientes (Sentinel-2 / Sentinel-1)",
+  "main": "index.js",
+  "scripts": {
+    "build": "sh build.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "geotiff": "^3.1.0-beta.0",
+    "ol": "^10.11.0",
+    "proj4": "^2.23.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

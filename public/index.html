@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mirador Satelital</title>
+  <meta name="description" content="Imágenes satelitales recientes (Sentinel-2 y radar Sentinel-1) con análisis de nubes en tu punto.">
+  <meta name="theme-color" content="#0a0c0f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mirador">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>MIRADOR</div>
+    <button id="placeBtn" class="placeBtn" aria-label="Elegir lugar"><span id="placeName">…</span><span class="caret">▾</span></button>
+    <button id="btnSettings" class="icon" aria-label="Ajustes">⚙</button>
+  </header>
+
+  <div id="offline" class="offline" hidden>Sin conexión · lista guardada y lugares disponibles</div>
+
+  <div id="map"></div>
+  <div class="crosshair" aria-hidden="true"></div>
+
+  <div id="sceneInfo" class="sceneInfo mono" hidden></div>
+
+  <div class="fabs">
+    <button id="btnHere" class="fab" title="Analizar el centro del mapa">⌖</button>
+    <button id="btnLocate" class="fab" title="Ir a mi ubicación">◎</button>
+    <button id="btnLayers" class="fab" title="Capas y modo de color">▤</button>
+    <button id="btnExport" class="fab" title="Guardar o compartir la vista">⤓</button>
+    <button id="btnHelp" class="fab" title="Ayuda">?</button>
+  </div>
+
+  <div id="swipeWrap" class="swipeWrap" hidden>
+    <div id="swipeLine" class="swipeLine"></div>
+    <div class="swipeLabels mono"><span id="swipeLeft" class="tagB"></span><span id="swipeRight" class="tagA"></span></div>
+    <input id="swipe" type="range" min="0" max="100" value="50" aria-label="Comparar">
+    <button id="btnCompareOff" class="mini" hidden>Quitar B</button>
+  </div>
+
+  <section id="sheet" class="sheet" data-state="half">
+    <button id="sheetHandle" class="handle" aria-label="Expandir lista"><i></i></button>
+    <div class="sheetHead">
+      <div class="tabs">
+        <button class="tab on" data-tab="s2">Óptico <small>Sentinel-2 · 10 m</small></button>
+        <button class="tab" data-tab="s1">Radar <small>Sentinel-1 · nubes</small></button>
+      </div>
+      <div class="row">
+        <span id="sortWrap"><select id="sortSel" aria-label="Orden">
+          <option value="recent">Más recientes</option>
+          <option value="clear">Más despejadas</option>
+        </select></span>
+        <button id="btnSearch" class="btn small">↻ Buscar</button>
+      </div>
+      <p id="status" class="status mono">Listo.</p>
+    </div>
+    <ul id="passList" class="passList"></ul>
+  </section>
+
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <!-- Lugares -->
+  <div id="placesModal" class="modal" hidden role="dialog" aria-label="Lugares">
+    <div class="modalHead"><h2>Lugares</h2><button class="icon" data-close>✕</button></div>
+    <ul id="placeList" class="placeList"></ul>
+    <h3>Agregar lugar</h3>
+    <input id="newPlaceName" type="text" placeholder="Nombre (opcional), ej.: Muelle 1" autocomplete="off">
+    <div class="col">
+      <button id="btnAddCenter" class="btn">Usar el centro del mapa (cruz)</button>
+      <button id="btnAddGps" class="btn ghost">Usar mi ubicación GPS</button>
+      <div class="inline">
+        <input id="coordsInput" type="text" inputmode="text" placeholder="lat, lon  ej.: -11.8397, -72.9456" autocomplete="off">
+        <button id="btnAddCoords" class="btn small">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capas -->
+  <div id="layersModal" class="modal" hidden role="dialog" aria-label="Capas">
+    <div class="modalHead"><h2>Capas</h2><button class="icon" data-close>✕</button></div>
+    <h3>Color de la escena Sentinel-2</h3>
+    <label class="radio"><input type="radio" name="mode" value="natural"> Color natural</label>
+    <label class="radio"><input type="radio" name="mode" value="infrared"> Infrarrojo (vegetación en rojo, tala y suelo desnudo resaltan)</label>
+    <label class="field">Opacidad de la escena <input id="sceneOpacity" type="range" min="0" max="100" value="100"></label>
+    <h3>Mapa de fondo</h3>
+    <label class="radio"><input type="radio" name="base" value="esri"> Satélite Esri (referencia, fecha variable)</label>
+    <label class="radio"><input type="radio" name="base" value="osm"> OpenStreetMap</label>
+    <label class="radio"><input type="radio" name="base" value="none"> Ninguno</label>
+    <label class="switch"><input id="labelsOn" type="checkbox"> Nombres y límites</label>
+    <h3>Vista diaria regional (NASA, 375 m)</h3>
+    <label class="switch"><input id="gibsOn" type="checkbox"> Mostrar imagen diaria</label>
+    <div class="inline">
+      <input id="gibsDate" type="date">
+      <select id="gibsLayer">
+        <option value="VIIRS_NOAA20_CorrectedReflectance_TrueColor">VIIRS NOAA-20</option>
+        <option value="VIIRS_SNPP_CorrectedReflectance_TrueColor">VIIRS Suomi NPP</option>
+        <option value="MODIS_Terra_CorrectedReflectance_TrueColor">MODIS Terra</option>
+        <option value="MODIS_Aqua_CorrectedReflectance_TrueColor">MODIS Aqua</option>
+      </select>
+    </div>
+    <p class="small muted">Sirve para ver nubosidad, humo y crecidas a escala regional. No muestra detalle de un sitio.</p>
+  </div>
+
+  <!-- Ajustes -->
+  <div id="settingsModal" class="modal" hidden role="dialog" aria-label="Ajustes">
+    <div class="modalHead"><h2>Ajustes</h2><button class="icon" data-close>✕</button></div>
+    <label class="field">Buscar en los últimos
+      <select id="setDays"><option value="15">15 días</option><option value="30">30 días</option><option value="60">60 días</option><option value="90">90 días</option><option value="180">180 días</option><option value="365">1 año</option></select>
+    </label>
+    <label class="field">Radio de análisis de nubes
+      <select id="setRadius"><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option><option value="5000">5 km</option></select>
+    </label>
+    <label class="field">Pasadas a analizar
+      <select id="setMax"><option value="10">10 (ahorro de datos)</option><option value="20">20</option><option value="30">30</option><option value="60">60</option><option value="120">120</option></select>
+    </label>
+    <label class="field">Mostrar automáticamente si está despejada al menos
+      <select id="setMin"><option value="50">50%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="98">98%</option></select>
+    </label>
+    <label class="field">Descartar escenas con nubosidad general mayor a
+      <select id="setMaxCloud"><option value="100">No descartar (recomendado)</option><option value="90">90%</option><option value="70">70%</option><option value="50">50%</option></select>
+    </label>
+    <label class="field">Catálogo Sentinel-2
+      <select id="setCollection"><option value="auto">Automático (Colección 1, respaldo L2A)</option><option value="sentinel-2-c1-l2a">Colección 1 (C1-L2A)</option><option value="sentinel-2-l2a">L2A clásico</option></select>
+    </label>
+    <label class="switch"><input id="setHaptics" type="checkbox"> Vibración al tocar</label>
+    <div class="col"><button id="btnClearCache" class="btn ghost">Borrar caché de análisis de nubes</button></div>
+    <p class="small muted">Los cambios de búsqueda se aplican al cerrar este panel.</p>
+  </div>
+
+  <!-- Escena -->
+  <div id="sceneModal" class="modal" hidden role="dialog" aria-label="Escena">
+    <div class="modalHead"><h2>Escena</h2><button class="icon" data-close>✕</button></div>
+    <div id="sceneBody"></div>
+  </div>
+
+  <!-- Ayuda -->
+  <div id="helpModal" class="modal" hidden role="dialog" aria-label="Ayuda">
+    <div class="modalHead"><h2>Cómo leer Mirador</h2><button class="icon" data-close>✕</button></div>
+    <div class="help">
+      <p><b>Óptico (Sentinel-2).</b> Foto real a 10 m por píxel. Pasa por un mismo punto cada 2 a 5 días y la escena aparece en el catálogo pocas horas después. Ves ríos, carreteras, claros, plataformas y muelles grandes; no ves vehículos ni personas.</p>
+      <p><b>% despejado en tu punto.</b> La app lee la máscara de nubes de cada escena solo en el círculo cian alrededor de tu lugar. Una escena con 95% de nubes en total puede estar limpia justo donde te interesa, por eso no conviene descartar por nubosidad general.</p>
+      <p><b>Radar (Sentinel-1).</b> Atraviesa las nubes y pasa cada 1 a 3 días. No es una foto: la vegetación se ve verde, el agua lisa oscura y las construcciones o metal brillan en tonos claros. Úsalo cuando el óptico lleve semanas nublado. Se activa desde zoom 8.</p>
+      <p><b>Comparar.</b> Toca ⇆ en otra fecha y desliza la barra: a la izquierda B, a la derecha A. Útil para ver avance de obras, erosión de ribera o tala.</p>
+      <p><b>Fondo Esri.</b> Es el mosaico de alta resolución tipo Google Earth, con fecha desconocida y a veces de años atrás. Sirve de referencia, no como imagen actual.</p>
+      <p><b>Infrarrojo.</b> La vegetación sana sale roja intensa; suelo desnudo, tala y construcciones salen celestes o grises. Ayuda a detectar cambios en el bosque.</p>
+      <p class="small muted">Datos: Copernicus Sentinel (ESA) vía Earth Search de Element 84 y Microsoft Planetary Computer; NASA GIBS; Esri. Sin cuentas ni claves.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

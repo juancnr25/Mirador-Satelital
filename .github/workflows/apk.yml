@@ -1,0 +1,57 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: sh build.sh
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          sh scripts/android-setup.sh
+
+      - name: Sincronizar y compilar
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Mirador-Satelital.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mirador-Satelital-apk
+          path: Mirador-Satelital.apk
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest Mirador-Satelital.apk \
+            --title "Mirador Satelital (APK)" \
+            --notes "APK de depuración compilado desde el commit ${GITHUB_SHA::7}. Instálalo en Android permitiendo orígenes desconocidos."
