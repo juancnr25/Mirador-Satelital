@@ -1,4 +1,23 @@
-11.18/x64/lib/python3.11/site-packages (from timm) (2.15.0+cpu)
+ting packaging (from onnxscript)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Requirement already satisfied: sympy>=1.13 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from onnx_ir<2,>=0.1.16->onnxscript) (1.14.0)
+Collecting flatbuffers (from onnxruntime)
+  Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)
+Collecting contourpy>=1.0.1 (from matplotlib)
+  Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+Collecting cycler>=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pillow>=9 (from matplotlib)
+  Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting pyparsing>=3 (from matplotlib)
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil>=2.7 (from matplotlib)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Requirement already satisfied: torch in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from timm) (2.15.0+cpu)
 Collecting torchvision (from timm)
   Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl.metadata (5.7 kB)
 Collecting pyyaml (from timm)
@@ -84,30 +103,30 @@ Requirement already satisfied: MarkupSafe>=2.0 in /opt/hostedtoolcache/Python/3.
 Downloading mlstac-0.4.9-py3-none-any.whl (15 kB)
 Downloading sen2sr-0.8.5-py3-none-any.whl (41 kB)
 Downloading onnx-1.23.2-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (8.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.9/8.9 MB 164.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.9/8.9 MB 58.9 MB/s  0:00:00
 Downloading onnxscript-0.7.2-py3-none-any.whl (754 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 754.2/754.2 kB 80.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 754.2/754.2 kB 102.1 MB/s  0:00:00
 Downloading onnx_ir-1.1.0-py3-none-any.whl (192 kB)
 Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl (27.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 223.2 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 84.1 MB/s  0:00:00
 Downloading matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 139.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 93.8 MB/s  0:00:00
 Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
 Downloading einops-0.8.2-py3-none-any.whl (65 kB)
 Downloading timm-1.0.31-py3-none-any.whl (2.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.8/2.8 MB 246.2 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.8/2.8 MB 175.4 MB/s  0:00:00
 Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (355 kB)
 Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
 Downloading fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.8/6.8 MB 357.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.8/6.8 MB 75.5 MB/s  0:00:00
 Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 245.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 183.4 MB/s  0:00:00
 Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (467 kB)
 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 368.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 110.2 MB/s  0:00:00
 Downloading packaging-26.4-py3-none-any.whl (140 kB)
 Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 299.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 138.9 MB/s  0:00:00
 Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
 Downloading pystac-1.16.1-py3-none-any.whl (5.7 kB)
@@ -121,16 +140,16 @@ Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
 Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
 Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
 Downloading huggingface_hub-2.5.0-py3-none-any.whl (863 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 863.6/863.6 kB 158.5 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 863.6/863.6 kB 206.9 MB/s  0:00:00
 Downloading click-8.5.1-py3-none-any.whl (126 kB)
 Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 327.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 140.5 MB/s  0:00:00
 Downloading httpx2-2.17.0-py3-none-any.whl (100 kB)
 Downloading httpcore2-2.17.0-py3-none-any.whl (86 kB)
 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
 Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 156.4 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 180.2 MB/s  0:00:00
 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
 Downloading pystac_ext_classification-2.0.2-py3-none-any.whl (11 kB)
 Downloading pystac_ext_datacube-2.2.2-py3-none-any.whl (14 kB)
@@ -155,7 +174,7 @@ Downloading pystac_ext_version-1.2.2-py3-none-any.whl (8.7 kB)
 Downloading pystac_ext_view-1.0.2-py3-none-any.whl (5.8 kB)
 Downloading pystac_ext_xarray_assets-1.0.2-py3-none-any.whl (4.9 kB)
 Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl (7.6 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 177.2 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 129.4 MB/s  0:00:00
 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
 Installing collected packages: flatbuffers, urllib3, tzdata, truststore, tqdm, safetensors, pyyaml, pyparsing, protobuf, pillow, packaging, numpy, kiwisolver, idna, hf-xet, h11, fonttools, einops, cycler, click, charset_normalizer, certifi, requests, python-dateutil, onnxruntime, ml_dtypes, httpcore2, contourpy, anyio, torchvision, pystac-core, onnx, matplotlib, httpx2, pystac-ext-xarray-assets, pystac-ext-view, pystac-ext-version, pystac-ext-timestamps, pystac-ext-table, pystac-ext-storage, pystac-ext-scientific, pystac-ext-sat, pystac-ext-sar, pystac-ext-render, pystac-ext-raster, pystac-ext-projection, pystac-ext-pointcloud, pystac-ext-mgrs, pystac-ext-label, pystac-ext-item-assets, pystac-ext-grid, pystac-ext-file, pystac-ext-datacube, onnx_ir, huggingface_hub, timm, pystac-ext-eo, pystac-ext-classification, onnxscript, sen2sr, pystac-ext-mlm, pystac, mlstac
 
@@ -170,11 +189,55 @@ sen2sr                    0.8.5
 timm                      1.0.31
 torch                     2.15.0+cpu
 torchvision               0.29.2
-Downloading files:   0%|          | 0/4 [00:00<?, ?it/s]Downloading files:  25%|██▌       | 1/4 [00:00<00:00,  9.69it/s]Downloading files:  50%|█████     | 2/4 [00:00<00:00,  7.89it/s]Downloading files: 100%|██████████| 4/4 [00:00<00:00,  9.29it/s]Downloading files: 100%|██████████| 4/4 [00:00<00:00,  9.10it/s]
-[0;93m2026-11-30 17:19:34.147835989 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:144: UserWarning: The tensor attributes self.sr_model.blocks.5.c2_r.bias_concat, self.sr_model.blocks.5.c2_r.weight_concat, self.sr_model.blocks.4.c3_r.bias_concat, self.sr_model.blocks.4.c3_r.weight_concat, self.sr_model.conv_1.bias_concat, self.sr_model.conv_1.weight_concat, self.sr_model.blocks.2.c1_r.bias_concat, self.sr_model.blocks.2.c1_r.weight_concat, self.sr_model.blocks.4.c2_r.bias_concat, self.sr_model.blocks.4.c2_r.weight_concat, self.sr_model.blocks.2.c2_r.bias_concat, self.sr_model.blocks.2.c2_r.weight_concat, self.sr_model.blocks.2.c3_r.bias_concat, self.sr_model.blocks.2.c3_r.weight_concat, self.sr_model.blocks.3.c3_r.bias_concat, self.sr_model.blocks.3.c3_r.weight_concat, self.sr_model.blocks.1.c2_r.bias_concat, self.sr_model.blocks.1.c2_r.weight_concat, self.sr_model.blocks.5.c1_r.bias_concat, self.sr_model.blocks.5.c1_r.weight_concat, self.sr_model.blocks.0.c1_r.bias_concat, self.sr_model.blocks.0.c1_r.weight_concat, self.sr_model.blocks.5.c3_r.bias_concat, self.sr_model.blocks.5.c3_r.weight_concat, self.sr_model.blocks.3.c1_r.bias_concat, self.sr_model.blocks.3.c1_r.weight_concat, self.sr_model.blocks.0.c3_r.bias_concat, self.sr_model.blocks.0.c3_r.weight_concat, self.sr_model.blocks.1.c1_r.bias_concat, self.sr_model.blocks.1.c1_r.weight_concat, self.sr_model.blocks.3.c2_r.bias_concat, self.sr_model.blocks.3.c2_r.weight_concat, self.sr_model.blocks.0.c2_r.bias_concat, self.sr_model.blocks.0.c2_r.weight_concat, self.sr_model.blocks.4.c1_r.bias_concat, self.sr_model.blocks.4.c1_r.weight_concat, self.sr_model.blocks.1.c3_r.bias_concat, self.sr_model.blocks.1.c3_r.weight_concat, self.sr_model.conv_2.bias_concat, self.sr_model.conv_2.weight_concat were assigned during export. Such attributes must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
-  next(self.gen)
-/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/_dynamo/output_graph.py:2503: UserWarning: While compiling, we found certain side effects happened in the model.forward. Here are the list of potential sources you can double check: ["L['self']._modules['_export_root']._modules['sr_model']._modules['conv_1']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['0']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['0']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['0']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['1']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['1']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['1']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['conv_2']"]
-  warnings.warn(
-/home/runner/work/_temp/604d202f-7da2-46e0-96f9-ead48ecfe1e0.sh: line 8:  2496 Segmentation fault         (core dumped) python scripts/export_sen2sr.py
-exit 139
+{
+  "attempts": [
+    {
+      "variant": "full-legacy",
+      "code": 1,
+      "stderr": " input_names=[\"lr\"], output_names=[\"sr\"], opset_version=17, do_constant_folding=True, dynamo=False)\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/onnx/__init__.py\", line 337, in export\n    export(\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py\", line 550, in export\n    _export(\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py\", line 1513, in _export\n    graph, params_dict, torch_out = _model_to_graph(\n                                    ^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py\", line 1115, in _model_to_graph\n    graph = _optimize_graph(\n            ^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py\", line 687, in _optimize_graph\n    graph = _C._jit_pass_onnx(graph, operator_export_type)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py\", line 1795, in _run_symbolic_function\n    raise errors.UnsupportedOperatorError(\ntorch.onnx.errors.UnsupportedOperatorError: Exporting the operator 'aten::_upsample_bicubic2d_aa' to ONNX opset version 17 is not supported\n"
+    },
+    {
+      "variant": "full-dynamo",
+      "code": -11,
+      "stderr": "modules['_export_root']._modules['sr_model']._modules['blocks']._modules['1']._modules['c3_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c1_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c2_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c3_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c1_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c2_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c3_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c1_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c2_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c3_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c1_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c2_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c3_r']\", \"L['self']._modules['_export_root']._modules['sr_model']._modules['conv_2']\"]\n  warnings.warn(\n"
+    },
+    {
+      "variant": "core-legacy",
+      "code": 0,
+      "max_err": 3.5762786865234375e-07,
+      "size": 219881,
+      "out_shape": [
+        1,
+        4,
+        512,
+        512
+      ]
+    }
+  ],
+  "result": {
+    "variant": "core",
+    "exporter": "legacy",
+    "max_err": 3.5762786865234375e-07
+  },
+  "extras": {
+    "model_type": "SRModelWithConstraint",
+    "hc_type": "HardConstraint",
+    "mask_shape": [
+      512,
+      512
+    ],
+    "constraint_bands": "all"
+  },
+  "input": {
+    "bands": [
+      "B04",
+      "B03",
+      "B02",
+      "B08"
+    ],
+    "scale": "reflectancia 0-1",
+    "patch": 128,
+    "factor": 4
+  }
+}
+exit 0
