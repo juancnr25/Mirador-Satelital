@@ -1,0 +1,180 @@
+11.18/x64/lib/python3.11/site-packages (from timm) (2.15.0+cpu)
+Collecting torchvision (from timm)
+  Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl.metadata (5.7 kB)
+Collecting pyyaml (from timm)
+  Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting huggingface_hub (from timm)
+  Downloading huggingface_hub-2.5.0-py3-none-any.whl.metadata (16 kB)
+Collecting pystac-core<2,>=1.15.2 (from pystac>=1.12.2->mlstac)
+  Downloading pystac_core-1.16.1-py3-none-any.whl.metadata (1.3 kB)
+Collecting pystac-ext-classification (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_classification-2.0.2-py3-none-any.whl.metadata (2.3 kB)
+Collecting pystac-ext-datacube (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_datacube-2.2.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-eo (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_eo-1.1.2-py3-none-any.whl.metadata (2.1 kB)
+Collecting pystac-ext-file (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_file-2.1.2-py3-none-any.whl.metadata (1.9 kB)
+Collecting pystac-ext-grid (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_grid-1.1.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-item-assets (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_item_assets-1.0.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-label (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_label-1.0.3-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-mgrs (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_mgrs-1.0.2-py3-none-any.whl.metadata (1.9 kB)
+Collecting pystac-ext-mlm (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_mlm-1.4.2-py3-none-any.whl.metadata (2.3 kB)
+Collecting pystac-ext-pointcloud (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_pointcloud-1.0.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-projection (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_projection-2.0.2-py3-none-any.whl.metadata (2.2 kB)
+Collecting pystac-ext-raster (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_raster-1.1.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-render (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_render-2.0.1-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-sar (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_sar-1.0.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-sat (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_sat-1.0.2-py3-none-any.whl.metadata (1.9 kB)
+Collecting pystac-ext-scientific (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_scientific-1.0.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-storage (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_storage-2.0.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-table (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_table-1.2.2-py3-none-any.whl.metadata (1.9 kB)
+Collecting pystac-ext-timestamps (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_timestamps-1.1.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-version (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_version-1.2.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-view (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_view-1.0.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting pystac-ext-xarray-assets (from pystac>=1.12.2->mlstac)
+  Downloading pystac_ext_xarray_assets-1.0.2-py3-none-any.whl.metadata (2.0 kB)
+Collecting tzdata (from python-dateutil>=2.7->matplotlib)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting charset_normalizer<4,>=2 (from requests>=2.31.0->mlstac)
+  Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests>=2.31.0->mlstac)
+  Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests>=2.31.0->mlstac)
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting certifi>=2023.5.7 (from requests>=2.31.0->mlstac)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from sympy>=1.13->onnx_ir<2,>=0.1.16->onnxscript) (1.3.0)
+Collecting click<9.0.0,>=8.4.2 (from huggingface_hub->timm)
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Requirement already satisfied: filelock>=3.10.0 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from huggingface_hub->timm) (4.2.4)
+Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface_hub->timm)
+  Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Collecting httpx2<3,>=2.0.0 (from huggingface_hub->timm)
+  Downloading httpx2-2.17.0-py3-none-any.whl.metadata (12 kB)
+Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface_hub->timm)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore2==2.17.0 (from httpx2<3,>=2.0.0->huggingface_hub->timm)
+  Downloading httpcore2-2.17.0-py3-none-any.whl.metadata (29 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface_hub->timm)
+  Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting h11>=0.16 (from httpcore2==2.17.0->httpx2<3,>=2.0.0->huggingface_hub->timm)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Requirement already satisfied: setuptools>=77.0.3 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch->timm) (79.0.1)
+Requirement already satisfied: networkx>=2.5.1 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch->timm) (3.6.1)
+Requirement already satisfied: jinja2 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from torch->timm) (3.1.6)
+Requirement already satisfied: MarkupSafe>=2.0 in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (from jinja2->torch->timm) (3.0.3)
+Downloading mlstac-0.4.9-py3-none-any.whl (15 kB)
+Downloading sen2sr-0.8.5-py3-none-any.whl (41 kB)
+Downloading onnx-1.23.2-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (8.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.9/8.9 MB 164.9 MB/s  0:00:00
+Downloading onnxscript-0.7.2-py3-none-any.whl (754 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 754.2/754.2 kB 80.9 MB/s  0:00:00
+Downloading onnx_ir-1.1.0-py3-none-any.whl (192 kB)
+Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl (27.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 223.2 MB/s  0:00:00
+Downloading matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 139.1 MB/s  0:00:00
+Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Downloading einops-0.8.2-py3-none-any.whl (65 kB)
+Downloading timm-1.0.31-py3-none-any.whl (2.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.8/2.8 MB 246.2 MB/s  0:00:00
+Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (355 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.8/6.8 MB 357.1 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 245.8 MB/s  0:00:00
+Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (467 kB)
+Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 368.0 MB/s  0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 299.1 MB/s  0:00:00
+Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading pystac-1.16.1-py3-none-any.whl (5.7 kB)
+Downloading pystac_core-1.16.1-py3-none-any.whl (118 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+Downloading idna-3.20-py3-none-any.whl (69 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+Downloading huggingface_hub-2.5.0-py3-none-any.whl (863 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 863.6/863.6 kB 158.5 MB/s  0:00:00
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 327.0 MB/s  0:00:00
+Downloading httpx2-2.17.0-py3-none-any.whl (100 kB)
+Downloading httpcore2-2.17.0-py3-none-any.whl (86 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 156.4 MB/s  0:00:00
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading pystac_ext_classification-2.0.2-py3-none-any.whl (11 kB)
+Downloading pystac_ext_datacube-2.2.2-py3-none-any.whl (14 kB)
+Downloading pystac_ext_eo-1.1.2-py3-none-any.whl (10 kB)
+Downloading pystac_ext_file-2.1.2-py3-none-any.whl (9.1 kB)
+Downloading pystac_ext_grid-1.1.2-py3-none-any.whl (5.2 kB)
+Downloading pystac_ext_item_assets-1.0.2-py3-none-any.whl (4.4 kB)
+Downloading pystac_ext_label-1.0.3-py3-none-any.whl (10 kB)
+Downloading pystac_ext_mgrs-1.0.2-py3-none-any.whl (5.1 kB)
+Downloading pystac_ext_mlm-1.4.2-py3-none-any.whl (37 kB)
+Downloading pystac_ext_pointcloud-1.0.2-py3-none-any.whl (7.6 kB)
+Downloading pystac_ext_projection-2.0.2-py3-none-any.whl (11 kB)
+Downloading pystac_ext_raster-1.1.2-py3-none-any.whl (9.7 kB)
+Downloading pystac_ext_render-2.0.1-py3-none-any.whl (5.4 kB)
+Downloading pystac_ext_sar-1.0.2-py3-none-any.whl (7.9 kB)
+Downloading pystac_ext_sat-1.0.2-py3-none-any.whl (5.9 kB)
+Downloading pystac_ext_scientific-1.0.2-py3-none-any.whl (6.9 kB)
+Downloading pystac_ext_storage-2.0.2-py3-none-any.whl (9.7 kB)
+Downloading pystac_ext_table-1.2.2-py3-none-any.whl (9.8 kB)
+Downloading pystac_ext_timestamps-1.1.2-py3-none-any.whl (6.2 kB)
+Downloading pystac_ext_version-1.2.2-py3-none-any.whl (8.7 kB)
+Downloading pystac_ext_view-1.0.2-py3-none-any.whl (5.8 kB)
+Downloading pystac_ext_xarray_assets-1.0.2-py3-none-any.whl (4.9 kB)
+Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl (7.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 177.2 MB/s  0:00:00
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: flatbuffers, urllib3, tzdata, truststore, tqdm, safetensors, pyyaml, pyparsing, protobuf, pillow, packaging, numpy, kiwisolver, idna, hf-xet, h11, fonttools, einops, cycler, click, charset_normalizer, certifi, requests, python-dateutil, onnxruntime, ml_dtypes, httpcore2, contourpy, anyio, torchvision, pystac-core, onnx, matplotlib, httpx2, pystac-ext-xarray-assets, pystac-ext-view, pystac-ext-version, pystac-ext-timestamps, pystac-ext-table, pystac-ext-storage, pystac-ext-scientific, pystac-ext-sat, pystac-ext-sar, pystac-ext-render, pystac-ext-raster, pystac-ext-projection, pystac-ext-pointcloud, pystac-ext-mgrs, pystac-ext-label, pystac-ext-item-assets, pystac-ext-grid, pystac-ext-file, pystac-ext-datacube, onnx_ir, huggingface_hub, timm, pystac-ext-eo, pystac-ext-classification, onnxscript, sen2sr, pystac-ext-mlm, pystac, mlstac
+
+Successfully installed anyio-4.16.0 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 contourpy-1.3.3 cycler-0.12.1 einops-0.8.2 flatbuffers-25.12.19 fonttools-4.69.1 h11-0.16.0 hf-xet-1.8.0 httpcore2-2.17.0 httpx2-2.17.0 huggingface_hub-2.5.0 idna-3.20 kiwisolver-1.5.1 matplotlib-3.11.2 ml_dtypes-0.7.0 mlstac-0.4.9 numpy-2.4.6 onnx-1.23.2 onnx_ir-1.1.0 onnxruntime-1.32.0 onnxscript-0.7.2 packaging-26.4 pillow-13.0.0 protobuf-7.36.2 pyparsing-3.3.3 pystac-1.16.1 pystac-core-1.16.1 pystac-ext-classification-2.0.2 pystac-ext-datacube-2.2.2 pystac-ext-eo-1.1.2 pystac-ext-file-2.1.2 pystac-ext-grid-1.1.2 pystac-ext-item-assets-1.0.2 pystac-ext-label-1.0.3 pystac-ext-mgrs-1.0.2 pystac-ext-mlm-1.4.2 pystac-ext-pointcloud-1.0.2 pystac-ext-projection-2.0.2 pystac-ext-raster-1.1.2 pystac-ext-render-2.0.1 pystac-ext-sar-1.0.2 pystac-ext-sat-1.0.2 pystac-ext-scientific-1.0.2 pystac-ext-storage-2.0.2 pystac-ext-table-1.2.2 pystac-ext-timestamps-1.1.2 pystac-ext-version-1.2.2 pystac-ext-view-1.0.2 pystac-ext-xarray-assets-1.0.2 python-dateutil-4.0.0 pyyaml-6.0.4 requests-2.34.2 safetensors-0.8.0 sen2sr-0.8.5 timm-1.0.31 torchvision-0.29.2 tqdm-4.70.1 truststore-0.10.5 tzdata-2026.6 urllib3-2.8.0
+mlstac                    0.4.9
+numpy                     2.4.6
+onnx                      1.23.2
+onnx-ir                   1.1.0
+onnxruntime               1.32.0
+onnxscript                0.7.2
+sen2sr                    0.8.5
+timm                      1.0.31
+torch                     2.15.0+cpu
+torchvision               0.29.2
+Downloading files:   0%|          | 0/4 [00:00<?, ?it/s]Downloading files:  25%|██▌       | 1/4 [00:00<00:00,  9.69it/s]Downloading files:  50%|█████     | 2/4 [00:00<00:00,  7.89it/s]Downloading files: 100%|██████████| 4/4 [00:00<00:00,  9.29it/s]Downloading files: 100%|██████████| 4/4 [00:00<00:00,  9.10it/s]
+[0;93m2026-11-30 17:19:34.147835989 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:144: UserWarning: The tensor attributes self.sr_model.blocks.5.c2_r.bias_concat, self.sr_model.blocks.5.c2_r.weight_concat, self.sr_model.blocks.4.c3_r.bias_concat, self.sr_model.blocks.4.c3_r.weight_concat, self.sr_model.conv_1.bias_concat, self.sr_model.conv_1.weight_concat, self.sr_model.blocks.2.c1_r.bias_concat, self.sr_model.blocks.2.c1_r.weight_concat, self.sr_model.blocks.4.c2_r.bias_concat, self.sr_model.blocks.4.c2_r.weight_concat, self.sr_model.blocks.2.c2_r.bias_concat, self.sr_model.blocks.2.c2_r.weight_concat, self.sr_model.blocks.2.c3_r.bias_concat, self.sr_model.blocks.2.c3_r.weight_concat, self.sr_model.blocks.3.c3_r.bias_concat, self.sr_model.blocks.3.c3_r.weight_concat, self.sr_model.blocks.1.c2_r.bias_concat, self.sr_model.blocks.1.c2_r.weight_concat, self.sr_model.blocks.5.c1_r.bias_concat, self.sr_model.blocks.5.c1_r.weight_concat, self.sr_model.blocks.0.c1_r.bias_concat, self.sr_model.blocks.0.c1_r.weight_concat, self.sr_model.blocks.5.c3_r.bias_concat, self.sr_model.blocks.5.c3_r.weight_concat, self.sr_model.blocks.3.c1_r.bias_concat, self.sr_model.blocks.3.c1_r.weight_concat, self.sr_model.blocks.0.c3_r.bias_concat, self.sr_model.blocks.0.c3_r.weight_concat, self.sr_model.blocks.1.c1_r.bias_concat, self.sr_model.blocks.1.c1_r.weight_concat, self.sr_model.blocks.3.c2_r.bias_concat, self.sr_model.blocks.3.c2_r.weight_concat, self.sr_model.blocks.0.c2_r.bias_concat, self.sr_model.blocks.0.c2_r.weight_concat, self.sr_model.blocks.4.c1_r.bias_concat, self.sr_model.blocks.4.c1_r.weight_concat, self.sr_model.blocks.1.c3_r.bias_concat, self.sr_model.blocks.1.c3_r.weight_concat, self.sr_model.conv_2.bias_concat, self.sr_model.conv_2.weight_concat were assigned during export. Such attributes must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+  next(self.gen)
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/_dynamo/output_graph.py:2503: UserWarning: While compiling, we found certain side effects happened in the model.forward. Here are the list of potential sources you can double check: ["L['self']._modules['_export_root']._modules['sr_model']._modules['conv_1']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['0']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['0']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['0']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['1']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['1']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['1']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['2']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['3']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['4']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c1_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c2_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['blocks']._modules['5']._modules['c3_r']", "L['self']._modules['_export_root']._modules['sr_model']._modules['conv_2']"]
+  warnings.warn(
+/home/runner/work/_temp/604d202f-7da2-46e0-96f9-ead48ecfe1e0.sh: line 8:  2496 Segmentation fault         (core dumped) python scripts/export_sen2sr.py
+exit 139
