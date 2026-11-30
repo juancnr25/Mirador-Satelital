@@ -1,6 +1,6 @@
 // Repositorio IndexedDB: lugares, ajustes/valores sueltos y caché de análisis de nubes.
 const DB_NAME = 'mirador-satelital';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let dbPromise;
 
 function openDB() {
@@ -12,6 +12,7 @@ function openDB() {
         if (!db.objectStoreNames.contains('places')) db.createObjectStore('places', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
         if (!db.objectStoreNames.contains('clouds')) db.createObjectStore('clouds');
+        if (!db.objectStoreNames.contains('reports')) db.createObjectStore('reports', { keyPath: 'id' });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -46,4 +47,11 @@ export const cloudCache = {
   get: (k) => run('clouds', 'readonly', (s) => s.get(k)),
   set: (k, v) => run('clouds', 'readwrite', (s) => s.put(v, k)),
   clear: () => run('clouds', 'readwrite', (s) => s.clear()),
+};
+
+// Informes generados (lámina JPG + miniatura), los más recientes primero.
+export const reportsRepo = {
+  all: async () => (await run('reports', 'readonly', (s) => s.getAll())).sort((a, b) => b.created - a.created),
+  put: (r) => run('reports', 'readwrite', (s) => s.put(r)),
+  remove: (id) => run('reports', 'readwrite', (s) => s.delete(id)),
 };

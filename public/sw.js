@@ -1,5 +1,5 @@
 // Mirador Satelital — service worker. Sube CACHE en cada despliegue.
-const CACHE = 'mirador-v1.0.1';
+const CACHE = 'mirador-v1.1.0';
 const THUMBS = 'mirador-thumbs-v1';
 const SHELL = [
   './', './index.html', './app.js', './app.css', './styles.css', './manifest.webmanifest',

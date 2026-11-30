@@ -7,7 +7,10 @@ PWA para ver imágenes satelitales recientes de cualquier punto del planeta, má
 - **Comparador A/B** con barra deslizante entre dos fechas.
 - **Infrarrojo** para resaltar tala, suelo desnudo y vegetación.
 - **Vista diaria NASA** (VIIRS/MODIS, 375 m) para nubes, humo y crecidas regionales.
-- **Exportar** la vista como PNG con fecha, satélite y coordenadas.
+- **Informe sin nubes (✦):** arma una imagen limpia del área encuadrada juntando, píxel por píxel, las pasadas despejadas más recientes. Máscara SCL ampliada 20 m y control de bruma y sombra por bloques de 160 m (conserva obras nuevas y techos brillantes). Completa huecos con pasadas de hasta 1 año si hace falta.
+- **Lámina para informes:** título, empresa, nota, grilla UTM, escala gráfica, norte, lugares guardados, mapa de antigüedad del dato y ficha técnica. Se descarga como PNG, JPG, imagen sola o GeoTIFF georreferenciado (QGIS, Google Earth Pro). En el APK se guarda en Documentos/Mirador.
+- **Encuadres guardados** para repetir la misma zona cada mes; historial de los últimos 12 informes.
+- **Exportar** la vista del mapa como PNG con fecha, satélite y coordenadas.
 - Lugares guardados (Malvinas, Iquitos y Lima precargados), por GPS, por centro del mapa o por coordenadas.
 - Offline: interfaz, lugares, última lista de pasadas y miniaturas quedan en caché.
 

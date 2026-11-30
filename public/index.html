@@ -31,10 +31,11 @@
   <div id="sceneInfo" class="sceneInfo mono" hidden></div>
 
   <div class="fabs">
+    <button id="btnReport" class="fab hot" title="Informe sin nubes">✦</button>
     <button id="btnHere" class="fab" title="Analizar el centro del mapa">⌖</button>
     <button id="btnLocate" class="fab" title="Ir a mi ubicación">◎</button>
     <button id="btnLayers" class="fab" title="Capas y modo de color">▤</button>
-    <button id="btnExport" class="fab" title="Guardar o compartir la vista">⤓</button>
+    <button id="btnExport" class="fab" title="Guardar la vista del mapa">⤓</button>
     <button id="btnHelp" class="fab" title="Ayuda">?</button>
   </div>
 
@@ -140,6 +141,78 @@
     <div id="sceneBody"></div>
   </div>
 
+
+  <!-- Informe sin nubes -->
+  <div id="reportModal" class="modal" hidden role="dialog" aria-label="Informe sin nubes">
+    <div class="modalHead"><h2>Informe sin nubes</h2><button class="icon" data-close>✕</button></div>
+    <p class="small muted">Arma una imagen limpia del área juntando, píxel por píxel, las pasadas despejadas más recientes de Sentinel-2. Sale como lámina lista para tu informe.</p>
+
+    <h3>Área</h3>
+    <select id="rpArea" aria-label="Área"></select>
+    <p id="rpAreaInfo" class="mono small areaInfo"></p>
+    <div class="inline">
+      <button id="rpShowArea" class="btn small ghost">Ver el área en el mapa</button>
+      <button id="rpDelFrame" class="btn small ghost" hidden>Borrar encuadre</button>
+    </div>
+    <div class="inline">
+      <input id="rpFrameName" type="text" placeholder="Nombre del encuadre, ej.: Muelle 1" autocomplete="off">
+      <button id="rpSaveFrame" class="btn small">Guardar encuadre</button>
+    </div>
+    <p class="small muted">Guarda el encuadre para repetir la misma zona cada mes y comparar informes.</p>
+
+    <h3>Imagen</h3>
+    <label class="field">Buscar pasadas de los últimos
+      <select id="rpDays"><option value="30">30 días</option><option value="60">60 días</option><option value="90">90 días</option><option value="180">180 días</option><option value="365">1 año</option></select>
+    </label>
+    <label class="field">Prioridad
+      <select id="rpMode">
+        <option value="recent">Lo más actual: la pasada despejada más reciente</option>
+        <option value="balanced">Equilibrado: promedia 3 pasadas recientes, menos ruido</option>
+        <option value="clean">Máxima limpieza: mediana de hasta 7 pasadas</option>
+      </select>
+    </label>
+    <label class="field">Color
+      <select id="rpColor">
+        <option value="enhanced">Natural realzado (recomendado en selva)</option>
+        <option value="natural">Natural sin realce</option>
+        <option value="infrared">Infrarrojo (vegetación roja, suelo desnudo celeste)</option>
+      </select>
+    </label>
+    <label class="switch"><input id="rpSharp" type="checkbox"> Mejorar nitidez (al doble con realce de bordes)</label>
+    <label class="switch"><input id="rpExtend" type="checkbox"> Si quedan huecos nublados, completar con pasadas de hasta 1 año atrás</label>
+
+    <h3>Lámina</h3>
+    <input id="rpTitle" type="text" placeholder="Título, ej.: Planta Malvinas, Lote 88" autocomplete="off">
+    <div class="col"><input id="rpOrg" type="text" placeholder="Empresa o área, ej.: Logística Selva · HSEQ" autocomplete="off"></div>
+    <div class="col"><input id="rpNote" type="text" placeholder="Nota (opcional)" autocomplete="off"></div>
+    <label class="switch"><input id="rpPlaces" type="checkbox"> Marcar mis lugares guardados</label>
+
+    <div class="col"><button id="rpGo" class="btn">✦ Generar imagen sin nubes</button></div>
+
+    <div id="rpProgress" class="progress" hidden>
+      <div class="bar good"><i id="rpBar" style="width:0%"></i></div>
+      <p id="rpMsg" class="mono small"></p>
+      <button id="rpCancel" class="btn small ghost">Cancelar</button>
+    </div>
+
+    <div id="rpResult" hidden>
+      <h3>Resultado</h3>
+      <img id="rpPreview" class="preview" alt="Vista previa de la lámina">
+      <p id="rpSummary" class="mono small"></p>
+      <div class="grid2">
+        <button class="btn" data-rp="sheetPng">Lámina PNG</button>
+        <button class="btn" data-rp="sheetJpg">Lámina JPG</button>
+        <button class="btn ghost" data-rp="imgPng">Imagen sola PNG</button>
+        <button class="btn ghost" data-rp="tif">GeoTIFF (QGIS)</button>
+        <button class="btn ghost" data-rp="share">Compartir lámina</button>
+        <button class="btn ghost" data-rp="map">Ver en el mapa</button>
+      </div>
+    </div>
+
+    <h3>Informes anteriores</h3>
+    <ul id="rpHistory" class="history"></ul>
+  </div>
+
   <!-- Ayuda -->
   <div id="helpModal" class="modal" hidden role="dialog" aria-label="Ayuda">
     <div class="modalHead"><h2>Cómo leer Mirador</h2><button class="icon" data-close>✕</button></div>
@@ -149,6 +222,7 @@
       <p><b>Radar (Sentinel-1).</b> Atraviesa las nubes y pasa cada 1 a 3 días. No es una foto: la vegetación se ve verde, el agua lisa oscura y las construcciones o metal brillan en tonos claros. Úsalo cuando el óptico lleve semanas nublado. Se activa desde zoom 8.</p>
       <p><b>Comparar.</b> Toca ⇆ en otra fecha y desliza la barra: a la izquierda B, a la derecha A. Útil para ver avance de obras, erosión de ribera o tala.</p>
       <p><b>Fondo Esri.</b> Es el mosaico de alta resolución tipo Google Earth, con fecha desconocida y a veces de años atrás. Sirve de referencia, no como imagen actual.</p>
+      <p><b>Informe sin nubes (✦).</b> Encuadra la zona en el mapa y genera. La app revisa las pasadas de la más nueva a la más vieja, guarda solo los píxeles despejados (descarta nube, sombra y un borde de 20 m alrededor) y compara las fechas entre sí para quitar la bruma que la máscara no ve. El mapa de antigüedad de la lámina muestra de qué fecha salió cada parte.</p>
       <p><b>Infrarrojo.</b> La vegetación sana sale roja intensa; suelo desnudo, tala y construcciones salen celestes o grises. Ayuda a detectar cambios en el bosque.</p>
       <p class="small muted">Datos: Copernicus Sentinel (ESA) vía Earth Search de Element 84 y Microsoft Planetary Computer; NASA GIBS; Esri. Sin cuentas ni claves.</p>
     </div>

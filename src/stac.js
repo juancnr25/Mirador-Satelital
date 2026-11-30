@@ -57,6 +57,15 @@ function shortPlatform(p = '') {
   return m ? `S${m[1]}${m[2].toUpperCase()}` : p.toUpperCase();
 }
 
+// Escala y desplazamiento de reflectancia de una banda (raster:bands del STAC).
+function bandInfo(asset, collection) {
+  if (!asset?.href) return null;
+  const rb = asset['raster:bands']?.[0] || {};
+  const scale = typeof rb.scale === 'number' ? rb.scale : 0.0001;
+  const offset = typeof rb.offset === 'number' ? rb.offset : collection === 'sentinel-2-c1-l2a' ? -0.1 : 0;
+  return { href: asset.href, scale, offset };
+}
+
 function normOptical(f, collection) {
   const p = f.properties || {};
   const a = f.assets || {};
@@ -74,6 +83,12 @@ function normOptical(f, collection) {
     red: a.red?.href,
     green: a.green?.href,
     nir: a.nir?.href,
+    bands: {
+      red: bandInfo(a.red, collection),
+      green: bandInfo(a.green, collection),
+      blue: bandInfo(a.blue, collection),
+      nir: bandInfo(a.nir, collection),
+    },
     thumb: a.thumbnail?.href || a.preview?.href,
     bbox: f.bbox,
     updated: p.updated || p.created || '',
@@ -105,6 +120,38 @@ export async function searchOptical({ lon, lat, days, maxCloud, collection, sign
         if (!prev || it.updated > prev.updated) byKey.set(k, it);
       }
       return [...byKey.values()];
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      lastErr = e;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return [];
+}
+
+// Escenas Sentinel-2 que tocan un rectángulo [oeste, sur, este, norte] entre dos fechas ISO.
+export async function searchArea({ bbox, start, end, collection = 'auto', signal }) {
+  const body = {
+    bbox,
+    datetime: `${start}/${end}`,
+    limit: 100,
+    sortby: [{ field: 'properties.datetime', direction: 'desc' }],
+  };
+  const order = collection === 'auto' ? ['sentinel-2-c1-l2a', 'sentinel-2-l2a'] : [collection];
+  let lastErr;
+  for (const col of order) {
+    try {
+      const feats = await searchAll(E84, { ...body, collections: [col] }, signal, 500);
+      if (!feats.length && col !== order[order.length - 1]) continue;
+      const byKey = new Map();
+      for (const f of feats) {
+        const it = normOptical(f, col);
+        if (!it.scl || !it.bands.red || !it.bands.green || !it.bands.blue) continue;
+        const k = `${it.tile}|${it.dt.slice(0, 16)}`;
+        const prev = byKey.get(k);
+        if (!prev || it.updated > prev.updated) byKey.set(k, it);
+      }
+      return [...byKey.values()].sort((a, b) => (a.dt < b.dt ? 1 : -1));
     } catch (e) {
       if (signal?.aborted) throw e;
       lastErr = e;

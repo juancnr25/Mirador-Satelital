@@ -10,6 +10,12 @@ for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do
     sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" "$MANIFEST"
 done
 
+# Guardar láminas en Documentos/Mirador también en Android 10 (almacenamiento heredado)
+grep -q 'WRITE_EXTERNAL_STORAGE' "$MANIFEST" || \
+  sed -i 's#</manifest>#    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n</manifest>#' "$MANIFEST"
+grep -q 'requestLegacyExternalStorage' "$MANIFEST" || \
+  sed -i 's#<application#<application android:requestLegacyExternalStorage="true"#' "$MANIFEST"
+
 # Íconos: heredados de public/icons (ImageMagick 7 usa "magick"; el 6 usa "convert")
 if command -v magick >/dev/null 2>&1; then IM=magick
 elif command -v convert >/dev/null 2>&1; then IM=convert
