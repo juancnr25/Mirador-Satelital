@@ -20,7 +20,7 @@ jobs:
       - name: Instalar dependencias
         run: |
           pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet mlstac sen2sr onnx onnxscript onnxruntime
+          pip install --quiet mlstac sen2sr onnx onnxscript onnxruntime matplotlib safetensors einops timm
       - name: Exportar
         run: python scripts/export_sen2sr.py
       - name: Guardar en el repositorio
