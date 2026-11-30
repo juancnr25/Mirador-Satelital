@@ -1,108 +1,109 @@
 """Convierte SEN2SRLite (RGBN x4, licencia MIT, ESA OpenSR) a ONNX para correr en el navegador.
 
-Prueba primero el modelo completo (red + restricción de Fourier). Si no exporta o no
-coincide con PyTorch, exporta solo la red y guarda la máscara pasa-bajos para que la
-app aplique la restricción en JavaScript. Escribe un informe en public/models/sen2sr_export.json.
+Cada intento de exportación corre en su propio proceso (una caída no detiene a los demás):
+  full-legacy, full-dynamo: red + restricción de Fourier en un solo ONNX.
+  core-legacy, core-dynamo: solo la red; la app aplica la restricción en JavaScript.
+Escribe public/models/sen2sr_export.json con el resultado.
 """
-import json, os, traceback
-import numpy as np
-import torch
+import json, os, subprocess, sys, traceback
 
 OUT = "public/models"
 os.makedirs(OUT, exist_ok=True)
-report = {"steps": []}
 
 
-def log(msg, **kw):
-    print(msg, kw)
-    report["steps"].append({"msg": msg, **kw})
-
-
-def save_report():
-    with open(f"{OUT}/sen2sr_export.json", "w") as f:
-        json.dump(report, f, indent=2, default=str)
-
-
-try:
-    import mlstac
+def load():
+    import mlstac, torch
     mlstac.download(
         file="https://huggingface.co/tacofoundation/sen2sr/resolve/main/SEN2SRLite/NonReference_RGBN_x4/mlm.json",
         output_dir="model/rgbn",
     )
     model = mlstac.load("model/rgbn").compiled_model(device="cpu")
     model.eval()
-    log("modelo cargado", type=type(model).__name__, children=[n for n, _ in model.named_children()])
-
     torch.manual_seed(0)
     x = (torch.rand(1, 4, 128, 128) * 0.25 + 0.02).float()
+    return model, x
+
+
+def find(m, name):
+    if hasattr(m, name):
+        return getattr(m, name)
+    for _, c in m.named_children():
+        r = find(c, name)
+        if r is not None:
+            return r
+    return None
+
+
+def attempt(variant):
+    import numpy as np, torch
+    model, x = load()
+    part, mode = variant.split("-")
+    net = model if part == "full" else find(model, "sr_model")
     with torch.no_grad():
-        ref = model(x)
-    log("salida torch", shape=list(ref.shape), mean=float(ref.mean()))
-
-    def find(m, name):
-        if hasattr(m, name):
-            return getattr(m, name)
-        for _, c in m.named_children():
-            r = find(c, name)
-            if r is not None:
-                return r
-        return None
-
-    core = find(model, "sr_model")
-    hc = find(model, "hard_constraint")
-
+        ref = net(x)
+    path = f"{OUT}/try_{variant}.onnx"
+    if mode == "dynamo":
+        torch.onnx.export(net, (x,), path, input_names=["lr"], output_names=["sr"], opset_version=18, dynamo=True, external_data=False)
+    else:
+        torch.onnx.export(net, (x,), path, input_names=["lr"], output_names=["sr"], opset_version=17, do_constant_folding=True, dynamo=False)
     import onnxruntime as ort
+    s = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+    y = s.run(None, {"lr": x.numpy()})[0]
+    err = float(np.abs(y - ref.numpy()).max())
+    print(json.dumps({"variant": variant, "max_err": err, "size": os.path.getsize(path), "out_shape": list(y.shape)}))
 
-    def export(m, path, dynamo):
-        torch.onnx.export(m, (x,), path, input_names=["lr"], output_names=["sr"], opset_version=18, dynamo=dynamo, external_data=False) if dynamo else \
-            torch.onnx.export(m, (x,), path, input_names=["lr"], output_names=["sr"], opset_version=17, do_constant_folding=True)
 
-    def check(path, target):
-        s = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
-        y = s.run(None, {"lr": x.numpy()})[0]
-        return float(np.abs(y - target.numpy()).max())
+def extras():
+    """Máscara pasa-bajos y datos de prueba para validar la restricción en JS."""
+    import numpy as np, torch
+    model, x = load()
+    core, hc = find(model, "sr_model"), find(model, "hard_constraint")
+    info = {"model_type": type(model).__name__, "hc_type": type(hc).__name__ if hc is not None else None}
+    with torch.no_grad():
+        full = model(x)
+        c = torch.clamp(core(x), min=0.0)
+    if hc is not None and hasattr(hc, "low_pass_mask"):
+        m = hc.low_pass_mask.detach().float().cpu().numpy()
+        m.astype("<f4").tofile(f"{OUT}/sen2sr_lowpass.bin")
+        info["mask_shape"] = list(m.shape)
+        info["constraint_bands"] = str(getattr(hc, "bands", "all"))
+    np.asarray(x.numpy(), "<f4").tofile(f"{OUT}/sen2sr_test_in.bin")
+    np.asarray(full.numpy(), "<f4").tofile(f"{OUT}/sen2sr_test_out.bin")
+    np.asarray(c.numpy(), "<f4").tofile(f"{OUT}/sen2sr_test_core.bin")
+    print(json.dumps(info))
 
-    chosen = None
-    for dynamo in (True, False):
-        path = f"{OUT}/sen2sr_rgbn_x4.onnx"
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--try":
+        attempt(sys.argv[2])
+        sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] == "--extras":
+        extras()
+        sys.exit(0)
+    report = {"attempts": []}
+    for v in ["full-legacy", "full-dynamo", "core-legacy", "core-dynamo"]:
+        p = subprocess.run([sys.executable, __file__, "--try", v], capture_output=True, text=True, timeout=1200)
+        last = (p.stdout.strip().splitlines() or [""])[-1]
+        entry = {"variant": v, "code": p.returncode}
         try:
-            export(model, path, dynamo)
-            err = check(path, ref)
-            log("export completo", dynamo=dynamo, max_err=err, size=os.path.getsize(path))
-            if err < 2e-3:
-                chosen = {"variant": "full", "dynamo": dynamo, "max_err": err}
-                break
-        except Exception as e:
-            log("falló export completo", dynamo=dynamo, error=repr(e)[:800])
-
-    if chosen is None and core is not None:
-        with torch.no_grad():
-            ref_core = torch.clamp(core(x), min=0.0)
-        for dynamo in (False, True):
-            path = f"{OUT}/sen2sr_rgbn_x4.onnx"
-            try:
-                export(core, path, dynamo)
-                err = check(path, core(x).detach())
-                log("export red sola", dynamo=dynamo, max_err=err, size=os.path.getsize(path))
-                if err < 2e-3:
-                    chosen = {"variant": "core", "dynamo": dynamo, "max_err": err}
-                    break
-            except Exception as e:
-                log("falló export red sola", dynamo=dynamo, error=repr(e)[:800])
-        if chosen and hc is not None and hasattr(hc, "low_pass_mask"):
-            mask = hc.low_pass_mask.detach().float().cpu().numpy()
-            mask.astype("<f4").tofile(f"{OUT}/sen2sr_lowpass.bin")
-            chosen["mask_shape"] = list(mask.shape)
-            chosen["constraint_bands"] = str(getattr(hc, "bands", "all"))
-            # Referencia para validar la restricción en JS
-            np.asarray(x.numpy(), "<f4").tofile(f"{OUT}/sen2sr_test_in.bin")
-            np.asarray(ref.numpy(), "<f4").tofile(f"{OUT}/sen2sr_test_out.bin")
-            np.asarray(ref_core.numpy(), "<f4").tofile(f"{OUT}/sen2sr_test_core.bin")
-
-    report["result"] = chosen
-    if chosen:
+            entry.update(json.loads(last))
+        except Exception:
+            entry["stderr"] = p.stderr[-1500:]
+        report["attempts"].append(entry)
+        if p.returncode == 0 and entry.get("max_err", 1) < 2e-3:
+            os.replace(f"{OUT}/try_{v}.onnx", f"{OUT}/sen2sr_rgbn_x4.onnx")
+            report["result"] = {"variant": v.split("-")[0], "exporter": v.split("-")[1], "max_err": entry["max_err"]}
+            break
+    p = subprocess.run([sys.executable, __file__, "--extras"], capture_output=True, text=True, timeout=1200)
+    try:
+        report["extras"] = json.loads(p.stdout.strip().splitlines()[-1])
+    except Exception:
+        report["extras_error"] = p.stderr[-1500:]
+    if report.get("result"):
         report["input"] = {"bands": ["B04", "B03", "B02", "B08"], "scale": "reflectancia 0-1", "patch": 128, "factor": 4}
-except Exception:
-    report["fatal"] = traceback.format_exc()[-3000:]
-save_report()
-print(json.dumps(report, indent=2, default=str))
+    for f in os.listdir(OUT):
+        if f.startswith("try_"):
+            os.remove(os.path.join(OUT, f))
+    with open(f"{OUT}/sen2sr_export.json", "w") as fh:
+        json.dump(report, fh, indent=2)
+    print(json.dumps(report, indent=2))
