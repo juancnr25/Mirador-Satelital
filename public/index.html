@@ -28,7 +28,24 @@
   <div id="map"></div>
   <div class="crosshair" aria-hidden="true"></div>
 
-  <div id="sceneInfo" class="sceneInfo mono" hidden></div>
+  <div class="infoStack">
+    <div id="sceneInfo" class="sceneInfo mono" hidden></div>
+    <div id="zoomHint" class="zoomHint" hidden>
+      <div id="zhText"></div>
+      <div id="zhDate" class="zhDate"></div>
+      <button id="zhToggle" class="mini" hidden>Ver fondo Esri (más detalle)</button>
+    </div>
+    <details id="radarLegend" class="radarLegend" hidden>
+      <summary>Leyenda radar</summary>
+      <ul>
+        <li><i style="background:#1e40af"></i>Azul: agua o superficie lisa (río, pista, losa)</li>
+        <li><i style="background:#e0a21b"></i>Amarillo anaranjado granulado: bosque</li>
+        <li><i style="background:#f8f32b"></i>Amarillo intenso: estructuras, metal, tanques</li>
+        <li><i style="background:#1f5f2a"></i>Verde oscuro: vegetación baja, suelo húmedo o ladera de espaldas al satélite</li>
+      </ul>
+      <p>El granulado es ruido propio del radar. Compara fechas con ⇆ para ver cambios.</p>
+    </details>
+  </div>
 
   <div class="fabs">
     <button id="btnReport" class="fab hot" title="Informe sin nubes">✦</button>
@@ -227,7 +244,7 @@
     <div class="help">
       <p><b>Óptico (Sentinel-2).</b> Foto real a 10 m por píxel. Pasa por un mismo punto cada 2 a 5 días y la escena aparece en el catálogo pocas horas después. Ves ríos, carreteras, claros, plataformas y muelles grandes; no ves vehículos ni personas.</p>
       <p><b>% despejado en tu punto.</b> La app lee la máscara de nubes de cada escena solo en el círculo cian alrededor de tu lugar. Una escena con 95% de nubes en total puede estar limpia justo donde te interesa, por eso no conviene descartar por nubosidad general.</p>
-      <p><b>Radar (Sentinel-1).</b> Atraviesa las nubes y pasa cada 1 a 3 días. No es una foto: la vegetación se ve verde, el agua lisa oscura y las construcciones o metal brillan en tonos claros. Úsalo cuando el óptico lleve semanas nublado. Se activa desde zoom 8.</p>
+      <p><b>Radar (Sentinel-1).</b> Atraviesa las nubes y pasa cada 1 a 3 días. No es una foto: mide cuánta señal rebota. Agua y superficies lisas salen azules, el bosque amarillo anaranjado granulado, las estructuras y el metal amarillo intenso, y la vegetación baja o el suelo húmedo verde oscuro. Úsalo cuando el óptico lleve semanas nublado. Se activa desde zoom 8. El catálogo publica cada pasada con unos 7 a 10 días de atraso.</p>
       <p><b>Comparar.</b> Toca ⇆ en otra fecha y desliza la barra: a la izquierda B, a la derecha A. Útil para ver avance de obras, erosión de ribera o tala.</p>
       <p><b>Fondo Esri.</b> Es el mosaico de alta resolución tipo Google Earth, con fecha desconocida y a veces de años atrás. Sirve de referencia, no como imagen actual.</p>
       <p><b>Informe sin nubes (✦).</b> Encuadra la zona en el mapa y genera. La app revisa las pasadas de la más nueva a la más vieja, guarda solo los píxeles despejados (descarta nube, sombra y un borde de 20 m alrededor) y compara las fechas entre sí para quitar la bruma que la máscara no ve. El mapa de antigüedad de la lámina muestra de qué fecha salió cada parte.</p>

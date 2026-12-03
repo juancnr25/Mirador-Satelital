@@ -109,15 +109,18 @@ const S1_ATTR = 'Contiene datos Copernicus Sentinel-1 modificados (ESA) vía Mic
 const baseLayers = {
   esri: new TileLayer({
     source: new XYZ({
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      // blankTile=false: donde Esri no tiene imagen responde 404 y el mapa
+      // amplía la tesela del nivel anterior en vez de "Map data not yet available".
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false',
       maxZoom: 19,
       crossOrigin: 'anonymous',
       attributions: ESRI_ATTR,
     }),
     zIndex: 0,
+    preload: 4,
   }),
   osm: new TileLayer({ source: new OSM({ crossOrigin: 'anonymous' }), zIndex: 0, visible: false }),
-  wayback: new TileLayer({ zIndex: 0, visible: false }),
+  wayback: new TileLayer({ zIndex: 0, visible: false, preload: 4 }),
 };
 
 const labelsLayer = new TileLayer({
@@ -285,6 +288,7 @@ function showPass(pass, slot = 'slotA') {
     map.addLayer(l);
   });
   S[slot] = { pass, layers };
+  if (S.sceneHidden) setSceneHidden(false);
   if (pass.kind === 's1' && map.getView().getZoom() < 8) map.getView().animate({ zoom: 10, duration: 400 });
   updateSceneInfo();
   renderList();
@@ -328,7 +332,67 @@ function updateSceneInfo() {
   $('#swipeLeft').textContent = b ? `B · ${fmtDate.format(new Date(b.dt))}` : '';
   $('#swipeRight').textContent = a ? `A · ${fmtDate.format(new Date(a.dt))}` : '';
   $('#btnCompareOff').hidden = !b;
+  $('#radarLegend').hidden = !(a?.kind === 's1' || b?.kind === 's1');
+  updateZoomHint();
 }
+
+// ---------- Aviso de zoom cercano ----------
+// Sentinel-1 y Sentinel-2 tienen 10 m por píxel. Al acercarte más, el aviso
+// lo explica, da la fecha de captura del fondo Esri y deja ocultar la escena.
+let zhTimer;
+let zhSeq = 0;
+function setSceneHidden(hidden) {
+  S.sceneHidden = hidden;
+  [S.slotA, S.slotB].forEach((s) => s?.layers.forEach((l) => l.setVisible(!hidden)));
+}
+function updateZoomHint() {
+  clearTimeout(zhTimer);
+  const el = $('#zoomHint');
+  if (!el) return;
+  const view = map.getView();
+  const center = view.getCenter();
+  if (!center) return;
+  const [lon, lat] = toLonLat(center);
+  const ground = view.getResolution() * Math.cos((lat * Math.PI) / 180);
+  if (ground > 3) {
+    el.hidden = true;
+    zhSeq++;
+    return;
+  }
+  const a = S.slotA?.pass;
+  el.hidden = false;
+  $('#zhText').textContent = a
+    ? `${a.kind === 's2' ? 'Sentinel-2' : 'Sentinel-1'} tiene 10 m por píxel: a esta distancia se ve borroso.`
+    : 'Sentinel tiene 10 m por píxel. Para ver más cerca usa el fondo Esri.';
+  const btn = $('#zhToggle');
+  btn.hidden = !a;
+  btn.textContent = S.sceneHidden ? 'Volver a la escena Sentinel' : 'Ver fondo Esri (más detalle)';
+  const dateEl = $('#zhDate');
+  if (S.base !== 'esri' && S.base !== 'wayback') {
+    dateEl.textContent = 'Activa el fondo Esri en Capas para ver más detalle.';
+    return;
+  }
+  dateEl.textContent = 'Fondo Esri: consultando fecha de captura…';
+  const seq = ++zhSeq;
+  const z = Math.min(19, Math.round(view.getZoom()));
+  zhTimer = setTimeout(async () => {
+    try {
+      const rel = S.base === 'wayback' ? S.wbRelease : (await latestItem())?.releaseNum;
+      const m = rel ? await metaAt(lon, lat, z, rel) : null;
+      if (seq !== zhSeq) return;
+      dateEl.textContent = m?.date
+        ? `Fondo Esri aquí: captura ${fmtDayUTC(m.date)}${m.resolution ? ` · ${m.resolution} m` : ''}${m.provider ? ` · ${m.provider}` : ''}`
+        : 'Fondo Esri: sin fecha registrada para este punto.';
+    } catch {
+      if (seq === zhSeq) dateEl.textContent = 'Fondo Esri: no se pudo consultar la fecha.';
+    }
+  }, 600);
+}
+map.on('moveend', updateZoomHint);
+$('#zhToggle').addEventListener('click', () => {
+  setSceneHidden(!S.sceneHidden);
+  updateZoomHint();
+});
 
 // ---------- Lista de pasadas ----------
 function clearClass(p) {
@@ -890,9 +954,28 @@ $$('.tab').forEach((b) =>
     updateSceneInfo();
     renderList();
     if (!S.passes[S.tab].length) runSearch();
-    else setStatus(`${S.passes[S.tab].length} pasadas`);
+    else {
+      setStatus(`${S.passes[S.tab].length} pasadas`);
+      autoPick();
+    }
   })
 );
+
+// Muestra la pasada más reciente que cumpla el umbral de despejado
+// (o la mejor analizada); en radar, la más reciente.
+function autoPick() {
+  const list = S.passes[S.tab];
+  if (!list?.length) return;
+  let p;
+  if (S.tab === 's2') {
+    p =
+      list.find((x) => (x.clear ?? -1) >= S.settings.minClear) ||
+      list.filter((x) => x.clear != null).sort((a, b) => b.clear - a.clear)[0];
+  } else {
+    p = list[0];
+  }
+  if (p) showPass(p, 'slotA');
+}
 $('#sortSel').addEventListener('change', (e) => {
   S.sort = e.target.value;
   renderList();
@@ -1611,7 +1694,7 @@ function setWaybackBase(releaseNum) {
   const it = S.wbList?.find((x) => x.releaseNum === releaseNum) || S.wbList?.[0];
   if (!it) return;
   S.wbRelease = it.releaseNum;
-  baseLayers.wayback.setSource(new XYZ({ url: tileTemplate(it), maxZoom: 19, crossOrigin: 'anonymous', attributions: `Esri World Imagery Wayback ${it.releaseDateLabel}` }));
+  baseLayers.wayback.setSource(new XYZ({ url: `${tileTemplate(it)}?blankTile=false`, maxZoom: 19, crossOrigin: 'anonymous', attributions: `Esri World Imagery Wayback ${it.releaseDateLabel}` }));
   baseLayers.wayback.setVisible(S.base === 'wayback');
   updateBaseInfo();
 }
