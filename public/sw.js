@@ -1,5 +1,5 @@
 // Mirador Satelital — service worker. Sube CACHE en cada despliegue.
-const CACHE = 'mirador-v1.2.1';
+const CACHE = 'mirador-v1.2.2';
 const IA = 'mirador-ia-v1';
 const THUMBS = 'mirador-thumbs-v1';
 const SHELL = [
@@ -15,7 +15,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== THUMBS && k !== IA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('mirador-') && k !== CACHE && k !== THUMBS && k !== IA).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

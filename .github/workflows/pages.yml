@@ -25,6 +25,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: sh build.sh
+      - name: Ceniza 3D (PWA en /ceniza/)
+        run: |
+          cd ceniza
+          npm ci
+          sh build.sh
+          cp -r dist ../dist/ceniza
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

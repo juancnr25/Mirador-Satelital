@@ -1,0 +1,62 @@
+name: Compilar APK Ceniza 3D
+
+on:
+  push:
+    branches: [main]
+    paths: ['ceniza/**', '.github/workflows/ceniza-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ceniza
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ceniza/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: sh build.sh
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          sh scripts/android-setup.sh
+
+      - name: Sincronizar y compilar
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Ceniza-3D.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ceniza-3D-apk
+          path: ceniza/Ceniza-3D.apk
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete ceniza-apk-latest --yes --cleanup-tag || true
+          gh release create ceniza-apk-latest Ceniza-3D.apk \
+            --title "Ceniza 3D (APK)" \
+            --notes "APK de depuración compilado desde el commit ${GITHUB_SHA::7}. Instálalo en Android permitiendo orígenes desconocidos. La versión para iPhone está en https://juancnr25.github.io/Mirador-Satelital/ceniza/"
