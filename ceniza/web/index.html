@@ -49,6 +49,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #pause{background:#0a0806e0;display:none}
 .ctl{display:grid;grid-template-columns:auto auto;gap:6px 18px;text-align:left;font-size:15px;margin:6px auto}
 .ctl b{color:#e0aa3e;text-align:right}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;margin:0 auto 6px}
+.set button{font:600 14px Barlow,sans-serif;color:var(--ink);background:#2a231c;border:1px solid #4a3d31;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;margin:0}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#0a0604 120%);opacity:.55}
+#vigr{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#7a0e06 125%);opacity:0;mix-blend-mode:screen}
 .padk{display:none}body.pad .padk{display:inline}body.pad .keys{display:none}
 body.pad #touch{display:none!important}
 #end{background:#fff4dee6;color:#2a2119;display:none}
@@ -68,19 +72,17 @@ body.pad #touch{display:none!important}
 <header>
 <h1>Ceniza 3D</h1>
 <p><span class="keys">WASD o flechas para moverte · Espacio salta · E o Shift acción · arrastra con el mouse o usa Q/C para girar la cámara · Esc pausa. </span><span class="padk">Mando: stick izquierdo mueve, stick derecho gira la cámara, ✕ salta, □ acción, Options pausa. </span><span class="tch">Joystick a la izquierda, arrastra a la derecha para girar la cámara. </span>Escapa de los perros carroñeros y no dejes que los drones te fijen.</p>
-<button id="vib" type="button">Vibración: sí</button>
-<button id="pbtn" type="button">Pausa</button>
-<button id="q" type="button">Calidad alta</button>
+<button id="pbtn" type="button">Pausa y ajustes</button>
 <button id="rst" type="button">Punto de control</button>
 </header>
 <div id="area">
 <canvas id="cv" aria-label="Juego Ceniza 3D"></canvas>
-<div id="hud"><div id="hint"></div><div id="det"><b><i></i></b><span id="dett">Te están viendo</span></div><div id="toast"></div></div>
+<div id="vig"></div><div id="vigr"></div><div id="hud"><div id="hint"></div><div id="det"><b><i></i></b><span id="dett">Te están viendo</span></div><div id="toast"></div></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><div id="joyhint">Toca y desliza para moverte</div>
 <div id="btns"><button data-k="a" type="button">ACCIÓN</button><button data-k="j" class="big" type="button" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 4 4 14h5v6h6v-6h5z"/></svg></button></div></div>
 <div id="fade"></div>
 <div class="ov" id="menu"><h2>CENIZA</h2><p style="font:700 18px Barlow,sans-serif;color:#e0aa3e;letter-spacing:.08em;margin:-4px 0 4px">ESPÍRITU GUARDIÁN DE LA CENIZA</p><p id="mtxt">Cargando el mundo 3D…</p><small class="tch">Se juega mejor con el teléfono en horizontal.</small><p id="padline" style="color:#e0aa3e;font-weight:600"></p><small>Puedes jugar con un mando DualShock 4 o DualSense conectado por Bluetooth.</small><button id="go" type="button" hidden>Jugar</button></div>
-<div class="ov" id="pause"><h2>PAUSA</h2><div class="ctl"><b>Stick izquierdo / cruceta</b><span>Moverte</span><b>Stick derecho · L1 / R1</b><span>Girar la cámara</span><b>✕</b><span>Saltar (mantén para saltar más alto)</span><b>□ · ○ · R2</b><span>Acción: arrastrar cajas y activar santuarios</span><b>△</b><span>Centrar la cámara detrás de ti</span><b>Share / Create</b><span>Volver al punto de control</span><b>Options</b><span>Pausa</span></div><button id="resume" type="button">Continuar</button></div>
+<div class="ov" id="pause"><h2>PAUSA</h2><div class="set"><button id="camg" type="button">Cámara: guiada</button><button id="mark" type="button">Marcador de objetivo: sí</button><button id="vib" type="button">Vibración: sí</button><button id="q" type="button">Calidad alta</button></div><div class="ctl"><b>Stick izquierdo / cruceta</b><span>Moverte</span><b>Stick derecho · L1 / R1</b><span>Girar la cámara</span><b>✕</b><span>Saltar (mantén para saltar más alto)</span><b>□ · ○ · R2</b><span>Acción: arrastrar cajas y activar santuarios</span><b>△</b><span>Centrar la cámara detrás de ti</span><b>Share / Create</b><span>Volver al punto de control</span><b>Options</b><span>Pausa</span></div><button id="resume" type="button">Continuar</button></div>
 <div class="ov" id="end"><h2>SALISTE DE LA NIEBLA</h2><p id="etxt"></p><button id="again" type="button">Jugar otra vez</button></div>
 </div>
 <script src="game.js" defer></script>
