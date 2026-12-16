@@ -62,18 +62,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 </style>
 <header>
 <h1>Ceniza 3D</h1>
-<p><span class="keys">WASD o flechas para moverte · Espacio salta · E o Shift acción · arrastra con el mouse o usa Q/C para girar la cámara. </span><span class="tch">Joystick a la izquierda, arrastra a la derecha para girar la cámara. </span>Escapa de los sabuesos y no dejes que los vigías te vean.</p>
+<p><span class="keys">WASD o flechas para moverte · Espacio salta · E o Shift acción · arrastra con el mouse o usa Q/C para girar la cámara. </span><span class="tch">Joystick a la izquierda, arrastra a la derecha para girar la cámara. </span>Escapa de los perros carroñeros y no dejes que los drones te fijen.</p>
 <button id="vib" type="button">Vibración: sí</button>
 <button id="q" type="button">Calidad alta</button>
 <button id="rst" type="button">Punto de control</button>
 </header>
 <div id="area">
 <canvas id="cv" aria-label="Juego Ceniza 3D"></canvas>
-<div id="hud"><div id="hint"></div><div id="det"><b><i></i></b>Te están viendo</div><div id="toast"></div></div>
+<div id="hud"><div id="hint"></div><div id="det"><b><i></i></b><span id="dett">Te están viendo</span></div><div id="toast"></div></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><div id="joyhint">Toca y desliza para moverte</div>
 <div id="btns"><button data-k="a" type="button">ACCIÓN</button><button data-k="j" class="big" type="button" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 4 4 14h5v6h6v-6h5z"/></svg></button></div></div>
 <div id="fade"></div>
-<div class="ov" id="menu"><h2>CENIZA</h2><p id="mtxt">Cargando el mundo 3D…</p><small class="tch">Se juega mejor con el teléfono en horizontal.</small><button id="go" type="button" hidden>Jugar</button></div>
+<div class="ov" id="menu"><h2>CENIZA</h2><p style="font:700 18px Barlow,sans-serif;color:#e0aa3e;letter-spacing:.08em;margin:-4px 0 4px">ESPÍRITU GUARDIÁN DE LA CENIZA</p><p id="mtxt">Cargando el mundo 3D…</p><small class="tch">Se juega mejor con el teléfono en horizontal.</small><button id="go" type="button" hidden>Jugar</button></div>
 <div class="ov" id="end"><h2>SALISTE DE LA NIEBLA</h2><p id="etxt"></p><button id="again" type="button">Jugar otra vez</button></div>
 </div>
 <script src="game.js" defer></script>
