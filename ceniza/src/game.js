@@ -6,7 +6,10 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=id=>document.getElementById(id);
 let VIB=true;try{VIB=localStorage.getItem('ceniza-vib')!=='0'}catch(e){}
-const buzz=p=>{if(VIB&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const GP={idx:null,active:false,prev:[],name:'',actPrev:false};
+function curPad(){if(GP.idx==null||!navigator.getGamepads)return null;const g=navigator.getGamepads()[GP.idx];return g&&g.connected?g:null}
+function rumble(ms,strong,weak){if(!VIB)return;const g=curPad();const a=g&&g.vibrationActuator;if(a&&a.playEffect)a.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak}).catch(()=>{})}
+const buzz=p=>{if(!VIB)return;if(GP.active){const ms=Array.isArray(p)?p.reduce((a,b)=>a+b,0):p;if(ms>=20)rumble(Math.min(400,ms*1.4),Array.isArray(p)?.9:.45,.6);return}if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 const cv=$('cv'),area=$('area');
 let seed=11;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
@@ -279,8 +282,8 @@ const flash=halo(0xffb070,3,0);flash.material.depthTest=false;
 const P={x:2,y:0,z:0,hw:.3,h:1.5,vx:0,vy:0,vz:0,on:false,yaw:0,yawT:0,t:0,climb:null,coy:0,buf:0,inv:0,grab:null,push:0,step:0,ground:null};
 const hounds=[{sx:25.2,sz:-7},{sx:27.2,sz:-6.6}].map(h=>Object.assign(h,{x:h.sx,y:0,z:h.sz,hw:.42,h:.95,vx:0,vy:0,vz:0,on:true,state:'sleep',yaw:Math.PI/2,lunge:0,lcd:0,bk:0,barkT:0,ot:0,blocked:0,run:0,alert:0}));
 hounds.forEach(h=>h.m=makeHound());
-const K={f:0,b:0,l:0,r:0,j:0,a:0,jP:0,aP:0,cl:0,cr:0};
-const joy={x:0,y:0};
+const K={f:0,b:0,l:0,r:0,j:0,a:0,jP:0,aP:0,cl:0,cr:0,gj:0,ga:0};
+const joy={x:0,y:0},gjoy={x:0,y:0};let paused=false;
 const cam={yaw:0,pitch:.34,dist:8.5,tx:2,ty:1.3,tz:0,manual:0};
 let state='title',T=0,sus=0,caughtT=0,fade=1,cp=0,snap=null,deaths=0,runT=0,endT=0,shake=0,released=false,door=0,lock=null,flashT=0;
 
@@ -307,7 +310,7 @@ if(n<g.open&&ov(gateBox({x:g.x,open:n}),boxOf(P)))n=g.open;g.open=n}}
 function updMover(dt){const nz=Math.sin(T*.8)*2.6;mover.dz=nz-mover.z;mover.z=nz;Object.assign(mover.box,{z0:nz-mover.hz,z1:nz+mover.hz});
 if(P.on&&P.ground===mover.box&&!P.climb){moveE(P,'z',mover.dz,cols)}}
 
-function inputVec(){let f=(K.f?1:0)-(K.b?1:0)-joy.y,r=(K.r?1:0)-(K.l?1:0)+joy.x;const m=Math.hypot(f,r);if(m>1){f/=m;r/=m}
+function inputVec(){let f=(K.f?1:0)-(K.b?1:0)-joy.y-gjoy.y,r=(K.r?1:0)-(K.l?1:0)+joy.x+gjoy.x;const m=Math.hypot(f,r);if(m>1){f/=m;r/=m}
 const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);return {x:cy*f-sy*r,z:sy*f+cy*r,m:Math.min(1,m)}}
 
 function updPlayer(dt){
@@ -316,7 +319,7 @@ if(P.climb){const c=P.climb;c.t+=dt/c.d;const k=Math.min(1,c.t),ky=Math.min(1,k/
 P.y=c.y0+(c.y1-c.y0+.02)*(1-(1-ky)**2);P.x=c.x0+(c.x1-c.x0)*kx;P.z=c.z0+(c.z1-c.z0)*kx;if(k>=1){P.climb=null;P.on=true;P.vy=0;P.vx=P.vz=0}return}
 let L=world(null);
 if(K.aP&&P.on&&!P.grab){let best=null,bd=1.4;for(const c of crates){if(Math.abs(c.y-P.y)>.3)continue;const d=Math.max(Math.abs(c.x-P.x)-c.hw,Math.abs(c.z-P.z)-c.hw);if(d<bd&&d<.55){bd=d;best=c}}if(best){P.grab=best;P.gx=best.x-P.x;P.gz=best.z-P.z}}
-if(!K.a||!P.on)P.grab=null;
+if(!(K.a||K.ga)||!P.on)P.grab=null;
 const sp=P.grab?2.6:6.5,acc=P.on?14:5;
 P.vx+=(iv.x*sp-P.vx)*Math.min(1,dt*acc);P.vz+=(iv.z*sp-P.vz)*Math.min(1,dt*acc);
 if(iv.m>.1&&!P.grab)P.yawT=Math.atan2(iv.z,iv.x);
@@ -334,10 +337,10 @@ else{const inp=ax==='x'?iv.x:iv.z;if(inp*d>0&&Math.abs(inp)>.35)tryMantle(s,ax,M
 if(P.climb)return}}
 P.coy=P.on?.1:P.coy-dt;P.buf=K.jP?.14:P.buf-dt;
 if(P.buf>0&&P.coy>0){P.vy=9.8;P.on=false;P.coy=0;P.buf=0;P.grab=null;sfx('jump')}
-if(!K.j&&P.vy>4)P.vy=4;
+if(!(K.j||K.gj)&&P.vy>4)P.vy=4;
 P.vy=Math.max(P.vy-30*dt,-30);
 const was=P.on;P.on=false;const s=moveE(P,'y',P.vy*dt,L);
-if(s){if(P.vy<0){P.on=true;P.ground=s;if(!was&&P.vy<-12)sfx('land')}P.vy=0}else if(!P.on)P.ground=null;
+if(s){if(P.vy<0){P.on=true;P.ground=s;if(!was&&P.vy<-12){sfx('land');if(GP.active)rumble(90,.15,.5)}}P.vy=0}else if(!P.on)P.ground=null;
 if(!P.on&&iv.m>.35){for(const [ax,sg] of [['x',Math.sign(iv.x)],['z',Math.sign(iv.z)]]){if(Math.abs(ax==='x'?iv.x:iv.z)<.35)continue;const pr=Object.assign({},P);pr[ax]+=sg*.08;const b=boxOf(pr);const w=L.find(q=>ov(b,q));if(w){tryMantle(w,ax,sg,L);if(P.climb)break}}}
 const hs=Math.hypot(P.vx,P.vz);
 if(P.on&&hs>.6){P.t+=dt*hs/6.5;const st=Math.floor(P.t*2.2);if(st!==P.step){P.step=st;sfx('step')}}else if(P.on)P.t=0;
@@ -368,7 +371,7 @@ const acc=h.on?7:1.5;h.vx+=(tvx-h.vx)*Math.min(1,dt*acc);h.vz+=(tvz-h.vz)*Math.m
 let bl=0;for(const [ax,d] of [['x',h.vx*dt],['z',h.vz*dt]]){const s=moveE(h,ax,d,L);if(s){if(h.on&&s.y1-h.y<=1.25){h.vy=8.8;h.on=false}else{bl++;if(ax==='x')h.vx*=.2;else h.vz*=.2}}}
 h.blocked=bl>0&&Math.hypot(h.vx,h.vz)<2;
 if(Math.hypot(h.vx,h.vz)>.5)h.yaw=Math.atan2(h.vz,h.vx);
-if(h.on&&dist<3.2&&Math.abs(P.y-h.y)<.6&&h.lcd<=0){h.vy=6.5;h.on=false;h.lunge=.4;h.lcd=1.1;sfx('bark');h.barkT=.25;h.alert=.6}
+if(h.on&&dist<3.2&&Math.abs(P.y-h.y)<.6&&h.lcd<=0){h.vy=6.5;h.on=false;h.lunge=.4;h.lcd=1.1;sfx('bark');if(GP.active)rumble(160,.2,.7);h.barkT=.25;h.alert=.6}
 h.vy=Math.max(h.vy-30*dt,-30);h.on=false;const sy=moveE(h,'y',h.vy*dt,L);if(sy){if(h.vy<0)h.on=true;h.vy=0}
 if(h.y<-6){h.x=43;h.z=0;h.y=0;h.vy=0}
 h.run=Math.min(1,Math.hypot(h.vx,h.vz)/9.2);h.bk-=dt;h.barkT=Math.max(0,h.barkT-dt);
@@ -390,7 +393,7 @@ if(state!=='play')return;
 if(lock){const d=lock;d.mt+=dt;
 if(d.mode==='lock'){if(!losTo(d,L)){d.mode='patrol';lock=null;sus=.55;reticle.visible=false;toastMsg('PERDIÓ EL OBJETIVO',1.2);return}if(d.mt>.75){d.mode='fire';d.mt=0;sfx('laser');shake=.35;buzz(80)}}
 else if(d.mode==='fire'&&d.mt>.28){caught('laser')}return}
-sus=lit?Math.min(1,sus+dt*2.2):Math.max(0,sus-dt*.9);
+if(lit&&GP.active&&Math.random()<dt*3)rumble(60,0,.25*sus+.1);sus=lit?Math.min(1,sus+dt*2.2):Math.max(0,sus-dt*.9);
 if(sus>=1&&lit){lock=lit;lit.mode='lock';lit.mt=0;sfx('lock');buzz([20,40,20])}}
 
 function caught(why){if(state!=='play')return;state='caught';caughtT=0;deaths++;shake=why==='fall'?.15:.5;sfx(why==='laser'?'alarm':why==='hound'?'bark':'fall');P.vx=P.vz=0;buzz([70,40,90]);
@@ -426,6 +429,35 @@ camera.aspect=r.width/r.height;camera.fov=camera.aspect<1?70:55;camera.updatePro
 const ro=new ResizeObserver(fit);ro.observe(area);fit();
 function setQ(hq){HQ=hq;$('q').textContent=hq?'Calidad alta':'Calidad baja';bloom.enabled=hq;spots.forEach(s=>s.castShadow=hq);sunL.shadow.mapSize.set(hq?2048:1024,hq?2048:1024);if(sunL.shadow.map){sunL.shadow.map.dispose();sunL.shadow.map=null}
 scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});fit()}
+
+/* ================= MANDO DE PLAYSTATION ================= */
+// Mapeo estándar: 0 ✕, 1 ○, 2 □, 3 △, 4 L1, 5 R1, 6 L2, 7 R2, 8 Share/Create, 9 Options, 12-15 cruceta; ejes 0-1 stick izq., 2-3 stick der.
+const padName=id=>/dualsense|0ce6|0df2/i.test(id)?'DualSense':/054c|wireless controller|dualshock/i.test(id)?'DualShock 4':'Mando';
+function setPadUI(on){GP.active=on;document.body.classList.toggle('pad',on);hintTxt='';$('padline').textContent=GP.idx!=null?`${GP.name} conectado: pulsa ✕ para jugar`:''}
+addEventListener('gamepadconnected',e=>{GP.idx=e.gamepad.index;GP.name=padName(e.gamepad.id);GP.prev=[];setPadUI(true);toastMsg(GP.name.toUpperCase()+' CONECTADO',2);rumble(180,.4,.6)});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index!==GP.idx)return;GP.idx=null;gjoy.x=gjoy.y=0;K.gj=K.ga=0;setPadUI(false);toastMsg('MANDO DESCONECTADO',2);if(state==='play'&&!paused)setPause(true)});
+function setPause(on){if(on&&state!=='play')return;paused=on;$('pause').style.display=on?'grid':'none';if(on){gjoy.x=gjoy.y=0;for(const k in K)K[k]=0}}
+function pollPad(dt){if(!navigator.getGamepads)return;const pads=navigator.getGamepads();let gp=curPad();
+if(!gp){for(const p of pads)if(p&&p.connected){gp=p;GP.idx=p.index;GP.name=padName(p.id);GP.prev=[];setPadUI(true);break}}if(!gp)return;
+const B=i=>{const x=gp.buttons[i];return !!x&&(x.pressed||x.value>.5)},edge=i=>B(i)&&!GP.prev[i];
+const dz=v=>Math.abs(v||0)<.16?0:((v-Math.sign(v)*.16)/.84);
+let lx=dz(gp.axes[0]),ly=dz(gp.axes[1]);if(B(14))lx=-1;if(B(15))lx=1;if(B(12))ly=-1;if(B(13))ly=1;
+const rx=dz(gp.axes[2]),ry=dz(gp.axes[3]);
+if(!GP.active&&(lx||ly||rx||ry||gp.buttons.some(b=>b.pressed)))setPadUI(true);
+if((state==='title'&&!$('go').hidden)||(state==='end'&&endT>1.6)){if(edge(0)||edge(9))start()}
+else if(paused){if(edge(9)||edge(0)||edge(1))setPause(false)}
+else if(state==='play'){
+if(edge(9))setPause(true);else{
+gjoy.x=lx;gjoy.y=ly;
+const cs=(B(4)?-1.6:0)+(B(5)?1.6:0);
+if(rx||ry||cs){cam.yaw+=(rx*2.8+cs)*dt;cam.pitch=Math.max(.06,Math.min(1.1,cam.pitch+ry*1.7*dt));cam.manual=1.5}
+if(edge(0))K.jP=1;K.gj=B(0)?1:0;
+const act=B(2)||B(1)||B(7);if(act&&!GP.actPrev)K.aP=1;K.ga=act?1:0;GP.actPrev=act;
+if(edge(3)){cam.yaw=P.yaw;cam.pitch=.34;cam.manual=1}
+if(edge(8)){respawn();fade=.6;toastMsg('PUNTO DE CONTROL',1.2)}}}
+else{gjoy.x=gjoy.y=0;K.gj=K.ga=0}
+GP.prev=gp.buttons.map(b=>b.pressed||b.value>.5)}
+const padText=t=>t.replace('Muévete con el joystick o WASD. Arrastra para girar la cámara','Mueve con el stick izquierdo y gira la cámara con el derecho. ✕ salta, □ es acción').replace(/ACCIÓN/g,'□');
 
 /* ================= BUCLE ================= */
 let hintTxt='',toastT=0;
@@ -498,13 +530,13 @@ for(const sp of lampSpr)sp.material.opacity=.45+Math.sin(T*3+sp.position.x)*.08;
 const a=ashG.attributes.position.array;for(let i=0;i<ashN;i++){let x=a[i*3],y=a[i*3+1];y-=dt*(.5+(i%7)*.12);x+=Math.sin(T*.7+i)*.01-dt*.3;if(y<0)y+=14;if(x<cam.tx-20)x+=40;if(x>cam.tx+20)x-=40;a[i*3]=x;a[i*3+1]=y}ashG.attributes.position.needsUpdate=true;
 // HUD
 const hh=state==='play'?hints.find(q=>P.x>=q[0]&&P.x<q[1]&&(q[0]!==30||released)&&(q[0]!==21||!released)):null;
-if(hh&&hh[2]!==hintTxt){hintTxt=hh[2];$('hint').textContent=hintTxt}$('hint').style.opacity=hh?1:0;
+if(hh){const tx=GP.active?padText(hh[2]):hh[2];if(tx!==hintTxt){hintTxt=tx;$('hint').textContent=tx}}$('hint').style.opacity=hh?1:0;
 $('det').style.opacity=(sus>0||lock)&&state==='play'?1:0;$('det').querySelector('i').style.width=(lock?100:sus*100)+'%';$('dett').textContent=lock?'¡Objetivo fijado!':'Te están viendo';
 $('toast').style.opacity=toastT>0?1:0;
 let f=fade;if(state==='caught')f=Math.max(f,Math.min(1,Math.max(0,caughtT-.25)/.9)*.95);if(state==='end')f=0;$('fade').style.opacity=f}
 
 let last=performance.now(),fpsAcc=0,fpsN=0,autoQ=false;
-function loop(now){const raw=(now-last)/1000;const dt=Math.min(1/30,raw);last=now;update(dt);sync(dt);composer.render();
+function loop(now){const raw=(now-last)/1000;const dt=Math.min(1/30,raw);last=now;pollPad(dt);if(!paused)update(dt);else K.jP=K.aP=0;sync(paused?0:dt);composer.render();
 if(state==='play'&&!autoQ&&HQ){fpsAcc+=raw;fpsN++;if(fpsN===180){autoQ=true;if(fpsAcc/fpsN>1/38){setQ(false);toastMsg('CALIDAD BAJA',2)}}}
 requestAnimationFrame(loop)}
 
@@ -512,6 +544,8 @@ requestAnimationFrame(loop)}
 function start(){buzz(12);audio();if(AC&&AC.state==='suspended')AC.resume();if(state==='title'||state==='end')restartAll()}
 const km={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'j',KeyE:'a',ShiftLeft:'a',ShiftRight:'a',KeyX:'a',KeyQ:'cl',KeyC:'cr'};
 addEventListener('keydown',e=>{if((state==='title'&&!$('go').hidden)||(state==='end'&&endT>1.6)){if(e.code==='Space'||e.code==='Enter'){start();e.preventDefault()}return}
+if(e.code==='Escape'&&state==='play'){setPause(!paused);return}
+if(paused)return;
 if(e.code==='KeyP'&&state==='play'){respawn();fade=.6;return}
 const k=km[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;K[k]=1;if(k==='j')K.jP=1;if(k==='a')K.aP=1});
 addEventListener('keyup',e=>{const k=km[e.code];if(k)K[k]=0});
@@ -522,7 +556,7 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;cam
 cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{cam.dist=Math.max(4,Math.min(13,cam.dist+e.deltaY*.01));e.preventDefault()},{passive:false});
 const tz=$('touch'),joyEl=$('joy'),knob=$('knob');let jp=null,cpnt=null;
-tz.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=tz.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+tz.addEventListener('pointerdown',e=>{if(GP.active)setPadUI(false);if(e.target.closest('button'))return;e.preventDefault();const r=tz.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
 if(x<r.width*.45&&!jp){jp={id:e.pointerId,ox:x,oy:y};joyEl.style.display='block';joyEl.style.left=x-60+'px';joyEl.style.top=y-60+'px';knob.style.transform='';$('joyhint').style.display='none'}
 else if(!cpnt)cpnt={id:e.pointerId,x:e.clientX,y:e.clientY};try{tz.setPointerCapture(e.pointerId)}catch(_){}});
 tz.addEventListener('pointermove',e=>{const r=tz.getBoundingClientRect();
@@ -537,11 +571,13 @@ $('vib').textContent=VIB?'Vibración: sí':'Vibración: no';
 $('vib').addEventListener('click',e=>{e.currentTarget.blur();VIB=!VIB;try{localStorage.setItem('ceniza-vib',VIB?'1':'0')}catch(_){}e.currentTarget.textContent=VIB?'Vibración: sí':'Vibración: no';buzz(15)});
 $('rst').addEventListener('click',e=>{e.currentTarget.blur();buzz(12);if(state==='play'){respawn();fade=.6}});
 $('q').addEventListener('click',e=>{e.currentTarget.blur();buzz(12);autoQ=true;setQ(!HQ)});
-addEventListener('blur',()=>{for(const k in K)K[k]=0;joy.x=joy.y=0});
+addEventListener('blur',()=>{for(const k in K)K[k]=0;joy.x=joy.y=0;if(state==='play')setPause(true)});
+$('resume').addEventListener('click',()=>setPause(false));
+$('pbtn').addEventListener('click',e=>{e.currentTarget.blur();buzz(12);if(state==='play')setPause(!paused)});
 
 crates=crate0.map(([x,y,z])=>({x,y,z,hw:CS/2,h:CS,vy:0,on:true}));syncCrateMeshes();saveSnap();
 renderer.compile(scene,camera);
 $('mtxt').textContent='Guía al Espíritu Guardián por las ruinas: escapa de los perros carroñeros y no dejes que los drones te fijen';$('go').hidden=false;fade=0;
-window.__ceniza={camera,update,sync,composer,K,P,cam,joy,hounds,drones,plate,lever,gates,mover,restartAll,get crates(){return crates},get st(){return state},get cp(){return cp},get sus(){return sus},get lock(){return lock}};
+window.__ceniza={pollPad,get paused(){return paused},GP,gjoy,camera,update,sync,composer,K,P,cam,joy,hounds,drones,plate,lever,gates,mover,restartAll,get crates(){return crates},get st(){return state},get cp(){return cp},get sus(){return sus},get lock(){return lock}};
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&!window.Capacitor)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
