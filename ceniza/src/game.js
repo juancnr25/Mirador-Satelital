@@ -544,16 +544,18 @@ scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});fit()}
 // Mapeo estándar: 0 ✕, 1 ○, 2 □, 3 △, 4 L1, 5 R1, 6 L2, 7 R2, 8 Share/Create, 9 Options, 12-15 cruceta; ejes 0-1 stick izq., 2-3 stick der.
 const padName=id=>/dualsense|0ce6|0df2/i.test(id)?'DualSense':/054c|wireless controller|dualshock/i.test(id)?'DualShock 4':'Mando';
 function setPadUI(on){GP.active=on;document.body.classList.toggle('pad',on);hintTxt='';$('padline').textContent=GP.idx!=null?`${GP.name} conectado: pulsa ✕ para jugar`:''}
-addEventListener('gamepadconnected',e=>{GP.idx=e.gamepad.index;GP.name=padName(e.gamepad.id);GP.prev=[];setPadUI(true);toastMsg(GP.name.toUpperCase()+' CONECTADO',2);rumble(180,.4,.6)});
-addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index!==GP.idx)return;GP.idx=null;gjoy.x=gjoy.y=0;K.gj=K.ga=0;setPadUI(false);toastMsg('MANDO DESCONECTADO',2);if(state==='play'&&!paused)setPause(true)});
+// Algunos teléfonos exponen el lector de huella u otros sensores como "mandos": se ignoran.
+const realPad=p=>!!p&&p.connected&&!/uinput|fpc|goodix|fingerprint|gpio|sensor|touch|keys|virtual/i.test(p.id)&&p.buttons.length>=12&&p.axes.length>=2&&(p.mapping==='standard'||/054c|dualshock|dualsense|wireless controller|xbox|gamepad|controller/i.test(p.id));
+addEventListener('gamepadconnected',e=>{if(!realPad(e.gamepad))return;GP.idx=e.gamepad.index;GP.name=padName(e.gamepad.id);GP.prev=e.gamepad.buttons.map(b=>b.pressed);toastMsg(GP.name.toUpperCase()+' DETECTADO',2);$('padline').textContent=`${GP.name} detectado: pulsa ✕ para jugar`});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index!==GP.idx)return;const was=GP.active;GP.idx=null;gjoy.x=gjoy.y=0;K.gj=K.ga=0;setPadUI(false);if(was){toastMsg('MANDO DESCONECTADO',2);if(state==='play'&&!paused)setPause(true)}});
 function setPause(on){if(on&&state!=='play')return;paused=on;$('pause').style.display=on?'grid':'none';if(on){gjoy.x=gjoy.y=0;for(const k in K)K[k]=0}}
 function pollPad(dt){if(!navigator.getGamepads)return;const pads=navigator.getGamepads();let gp=curPad();
-if(!gp){for(const p of pads)if(p&&p.connected){gp=p;GP.idx=p.index;GP.name=padName(p.id);GP.prev=[];setPadUI(true);break}}if(!gp)return;
+if(!gp){for(const p of pads)if(realPad(p)){gp=p;GP.idx=p.index;GP.name=padName(p.id);GP.prev=p.buttons.map(b=>b.pressed);break}}if(!gp)return;
 const B=i=>{const x=gp.buttons[i];return !!x&&(x.pressed||x.value>.5)},edge=i=>B(i)&&!GP.prev[i];
 const dz=v=>Math.abs(v||0)<.16?0:((v-Math.sign(v)*.16)/.84);
 let lx=dz(gp.axes[0]),ly=dz(gp.axes[1]);if(B(14))lx=-1;if(B(15))lx=1;if(B(12))ly=-1;if(B(13))ly=1;
 const rx=dz(gp.axes[2]),ry=dz(gp.axes[3]);
-if(!GP.active&&(lx||ly||rx||ry||gp.buttons.some(b=>b.pressed)))setPadUI(true);
+if(!GP.active){const pressedNew=gp.buttons.some((b,i)=>b.pressed&&!GP.prev[i]);if(Math.hypot(lx,ly)>.5||Math.hypot(rx,ry)>.5||pressedNew)setPadUI(true);else{GP.prev=gp.buttons.map(b=>b.pressed||b.value>.5);return}}
 if((state==='title'&&!$('go').hidden)||(state==='end'&&endT>1.6)){if(edge(0)||edge(9))start()}
 else if(paused){if(edge(9)||edge(0)||edge(1))setPause(false)}
 else if(state==='play'){
@@ -711,7 +713,7 @@ if(state==='play'&&!autoQ&&HQ){fpsAcc+=raw;fpsN++;if(fpsN===180){autoQ=true;if(f
 requestAnimationFrame(loop)}
 
 /* ================= ENTRADA ================= */
-function start(){buzz(12);audio();if(AC&&AC.state==='suspended')AC.resume();if(state==='title'||state==='end')restartAll()}
+function start(){try{buzz(12)}catch(e){}try{audio();if(AC&&AC.state==='suspended')AC.resume()}catch(e){}if(state==='title'||state==='end'){try{restartAll()}catch(e){showErr(e);$('menu').style.display='none';state='play'}}}
 const km={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'j',KeyE:'a',ShiftLeft:'a',ShiftRight:'a',KeyX:'a',KeyQ:'cl',KeyC:'cr'};
 addEventListener('keydown',e=>{if((state==='title'&&!$('go').hidden)||(state==='end'&&endT>1.6)){if(e.code==='Space'||e.code==='Enter'){start();e.preventDefault()}return}
 if(e.code==='Escape'&&state==='play'){setPause(!paused);return}
@@ -719,14 +721,15 @@ if(paused)return;
 if(e.code==='KeyP'&&state==='play'){respawn();fade=.6;return}
 const k=km[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;K[k]=1;if(k==='j')K.jP=1;if(k==='a')K.aP=1});
 addEventListener('keyup',e=>{const k=km[e.code];if(k)K[k]=0});
-$('go').addEventListener('click',start);$('again').addEventListener('click',start);
+$('go').addEventListener('click',start);$('menu').addEventListener('click',e=>{if(!$('go').hidden&&e.target.id!=='go')start()});$('again').addEventListener('click',start);
 let drag=null;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;cam.yaw+=(e.clientX-drag.x)*.006;cam.pitch=Math.max(.06,Math.min(1.1,cam.pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY;cam.manual=2.5});
 cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{cam.dist=Math.max(4,Math.min(13,cam.dist+e.deltaY*.01));e.preventDefault()},{passive:false});
 const tz=$('touch'),joyEl=$('joy'),knob=$('knob');let jp=null,cpnt=null;
-tz.addEventListener('pointerdown',e=>{if(GP.active)setPadUI(false);if(e.target.closest('button'))return;e.preventDefault();const r=tz.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&GP.active)setPadUI(false)},{capture:true,passive:true});
+tz.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=tz.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
 if(x<r.width*.45&&!jp){jp={id:e.pointerId,ox:x,oy:y};joyEl.style.display='block';joyEl.style.left=x-60+'px';joyEl.style.top=y-60+'px';knob.style.transform='';$('joyhint').style.display='none'}
 else if(!cpnt)cpnt={id:e.pointerId,x:e.clientX,y:e.clientY};try{tz.setPointerCapture(e.pointerId)}catch(_){}});
 tz.addEventListener('pointermove',e=>{const r=tz.getBoundingClientRect();
@@ -741,7 +744,8 @@ $('vib').textContent=VIB?'Vibración: sí':'Vibración: no';
 $('vib').addEventListener('click',e=>{e.currentTarget.blur();VIB=!VIB;try{localStorage.setItem('ceniza-vib',VIB?'1':'0')}catch(_){}e.currentTarget.textContent=VIB?'Vibración: sí':'Vibración: no';buzz(15)});
 $('rst').addEventListener('click',e=>{e.currentTarget.blur();buzz(12);if(state==='play'){respawn();fade=.6}});
 $('q').addEventListener('click',e=>{e.currentTarget.blur();buzz(12);autoQ=true;setQ(!HQ)});
-addEventListener('blur',()=>{for(const k in K)K[k]=0;joy.x=joy.y=0;if(state==='play')setPause(true)});
+addEventListener('blur',()=>{for(const k in K)K[k]=0;joy.x=joy.y=0});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')setPause(true)});
 $('resume').addEventListener('click',()=>setPause(false));
 const camLbl=()=>CAMG?'Cámara: guiada':'Cámara: libre',markLbl=()=>MARK?'Marcador de objetivo: sí':'Marcador de objetivo: no';
 $('camg').textContent=camLbl();$('mark').textContent=markLbl();
@@ -750,7 +754,7 @@ $('mark').addEventListener('click',e=>{MARK=!MARK;try{localStorage.setItem('ceni
 $('pbtn').addEventListener('click',e=>{e.currentTarget.blur();buzz(12);if(state==='play')setPause(!paused)});
 
 crates=crate0.map(([x,y,z])=>({x,y,z,hw:CS/2,h:CS,vy:0,on:true}));syncCrateMeshes();saveSnap();
-renderer.compile(scene,camera);
+try{renderer.compileAsync?renderer.compileAsync(scene,camera).catch(()=>{}):0}catch(e){}
 $('mtxt').textContent='Guía al Espíritu Guardián por las ruinas: escapa de los perros carroñeros y no dejes que los drones te fijen';$('go').hidden=false;fade=0;
 window.__ceniza={bats,shards,tryFlash,get HP(){return HP},get shardN(){return shardN},sfx,get tension(){return tension},zoneAt,objective,inF,pollPad,get paused(){return paused},GP,gjoy,camera,update,sync,composer,K,P,cam,joy,hounds,drones,plate,lever,gates,mover,restartAll,get crates(){return crates},get st(){return state},get cp(){return cp},get sus(){return sus},get lock(){return lock}};
 requestAnimationFrame(loop);
