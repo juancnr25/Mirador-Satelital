@@ -1,0 +1,62 @@
+name: Compilar APK Turbo Legends
+
+on:
+  push:
+    branches: [main]
+    paths: ['turbo/**', '.github/workflows/turbo-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: turbo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: turbo/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: sh build.sh
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          sh scripts/android-setup.sh
+
+      - name: Sincronizar y compilar
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Turbo-Legends.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turbo-Legends.apk
+          path: turbo/Turbo-Legends.apk
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete turbo-apk-latest --yes --cleanup-tag || true
+          gh release create turbo-apk-latest Turbo-Legends.apk \
+            --title "Turbo Legends (APK)" \
+            --notes "APK de depuración compilado desde el commit ${GITHUB_SHA::7}. Instálalo en Android permitiendo orígenes desconocidos. La versión para iPhone está en https://juancnr25.github.io/Mirador-Satelital/turbo/"

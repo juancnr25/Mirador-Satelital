@@ -132,7 +132,8 @@ function setupRace(ti, bi, demo) {
   g.strokeStyle = '#e8e6f2'; g.lineWidth = 4; g.stroke();
   if (demo) { mode = 'demo'; musicStart(.35); } else { mode = 'count'; countT = 3.6; lastCount = 4; musicStart(.65); musicTempo(1, .65); }
   T.haloMat.uniforms.uScale.value = 400;
-  renderer.compileAsync(scene, camera).catch(() => {});
+  // compilación síncrona solo al empezar una carrera (durante la cuenta regresiva); compileAsync fallaba si la pista se liberaba antes de terminar
+  if (!demo) { try { renderer.compile(scene, camera); } catch (e) {} }
 }
 
 // ---------------- entrada ----------------
@@ -413,7 +414,7 @@ function update(dt) {
   if (mode === 'count') {
     countT -= dt; const n = Math.ceil(countT - .6);
     if (n !== lastCount && n >= 1 && n <= 3) { lastCount = n; showCount(String(n)); sfx('count'); }
-    if (human) { human.ctl.thr = IN.thr; if (IN.thr > 0 && countT > .95) human.early = true; if (IN.thr > 0 && countT < .95 && countT > .6) human.rocket = true; }
+    if (human) { const launch = usingTouch ? TS.drift : IN.thr > 0; human.ctl.thr = IN.thr; if (launch && countT > .95) human.early = true; if (launch && countT < .95 && countT > .6) human.rocket = true; }
     if (countT <= .6) { mode = 'race'; showCount('¡YA!', true); sfx('go'); raceT = 0; for (const r of racers) { r.lapT0 = 0; if (!r.human && Math.random() < .5) r.boostT = .8; } if (human && human.rocket && !human.early) { human.boostT = 1.3; popup('¡SALIDA COHETE!', '#ffd23a'); sfx('boost'); rumble(.5, .9, 300); } else if (human && human.early) { human.spinT = .5; popup('SALIDA EN FALSO', '#ff6a3a'); } }
     IN.ev.nitro = IN.ev.item = IN.ev.trick = IN.ev.reset = false;
     return;

@@ -37,6 +37,12 @@ jobs:
           npm ci
           sh build.sh
           cp -r dist ../dist/velocity
+      - name: Turbo Legends (PWA en /turbo/)
+        run: |
+          cd turbo
+          npm ci
+          sh build.sh
+          cp -r dist ../dist/turbo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
