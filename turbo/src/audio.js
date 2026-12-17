@@ -5,7 +5,8 @@ function noiseBuf(sec) { const c = AU.ctx, n = c.sampleRate * sec | 0, b = c.cre
 let NB = null;
 
 export function initAudio() {
-  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  if (AU.ctx) { if (AU.ctx.state !== 'running') wakeAudio(); return; }
+  if (document.hidden) return;
   try {
     const c = AU.ctx = new (window.AudioContext || window.webkitAudioContext)();
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
@@ -20,6 +21,7 @@ export function initAudio() {
     const g2 = c.createGain(); g2.gain.value = .5; o2.connect(g2); o1.connect(ws); g2.connect(ws); o3.connect(ws); ws.connect(lp).connect(g).connect(AU.sfxG);
     o1.start(); o2.start(); o3.start(); AU.eng = { o1, o2, o3, lp, g };
     const loopNoise = (type, f, q) => { const s = c.createBufferSource(); s.buffer = NB; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const gg = c.createGain(); gg.gain.value = 0; s.connect(fl).connect(gg).connect(AU.sfxG); s.start(); return gg; };
+    c.onstatechange = () => { if (document.hidden && c.state === 'running') sleepAudio(); };
     AU.skid = loopNoise('bandpass', 2200, 2.5); AU.scrape = loopNoise('highpass', 3500, 1); AU.wind = loopNoise('lowpass', 500, .7);
   } catch (e) { AU.ctx = null; }
 }
@@ -80,6 +82,7 @@ function drum(k, t) { const c = AU.ctx; if (k === 'k') { const o = c.createOscil
   const s = c.createBufferSource(); s.buffer = NB; const f = c.createBiquadFilter(); f.type = k === 'h' ? 'highpass' : 'bandpass'; f.frequency.value = k === 'h' ? 8000 : 1800; const g = c.createGain(); const d = k === 'h' ? .04 : .16; g.gain.setValueAtTime(k === 'h' ? .18 : .5, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f).connect(g).connect(AU.musG); s.start(t, Math.random()); s.stop(t + d + .02); }
 function schedule() {
   const c = AU.ctx; if (!c || !AU.playing) return;
+  if (document.hidden) return sleepAudio();
   const spb = 60 / (122 * AU.tempo) / 4; // semicorchea
   while (AU.nextT < c.currentTime + .15) {
     const st = AU.step % 64, bar = Math.floor(st / 16), ch = PROG[bar], t = AU.nextT, b16 = st % 16;
@@ -93,3 +96,26 @@ function schedule() {
 export function musicStart(intensity = .6) { if (!AU.ctx) return; AU.intensity = intensity; if (AU.playing) return; AU.playing = true; AU.nextT = AU.ctx.currentTime + .05; AU.step = 0; clearInterval(AU.timer); AU.timer = setInterval(schedule, 30); }
 export function musicStop() { AU.playing = false; clearInterval(AU.timer); }
 export function musicTempo(t, intensity) { AU.tempo = t; if (intensity != null) AU.intensity = intensity; }
+
+// ---------- ciclo de vida: callar todo al salir de la app ----------
+// iOS deja el AudioContext vivo en segundo plano y lo reactiva cuando otra app usa el audio
+// (por ejemplo una app con voz). Al ocultarse: silencio, secuenciador detenido y contexto suspendido.
+let wasPlaying = false;
+function sleepAudio() {
+  if (!AU.ctx) return;
+  try { AU.master.gain.cancelScheduledValues(0); AU.master.gain.setValueAtTime(0, AU.ctx.currentTime); } catch (e) {}
+  if (AU.playing) wasPlaying = true;
+  AU.playing = false; clearInterval(AU.timer);
+  if (AU.ctx.state !== 'closed') AU.ctx.suspend().catch(() => {});
+}
+export function wakeAudio() {
+  if (!AU.ctx || document.hidden) return;
+  AU.ctx.resume().then(() => {
+    if (document.hidden) return sleepAudio();
+    try { AU.master.gain.cancelScheduledValues(0); AU.master.gain.setTargetAtTime(.9, AU.ctx.currentTime, .15); } catch (e) {}
+    if (wasPlaying && !AU.playing) { wasPlaying = false; AU.playing = true; AU.nextT = AU.ctx.currentTime + .05; clearInterval(AU.timer); AU.timer = setInterval(schedule, 30); }
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) sleepAudio(); else wakeAudio(); });
+addEventListener('pagehide', sleepAudio);
+addEventListener('freeze', sleepAudio);

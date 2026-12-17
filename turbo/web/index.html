@@ -235,7 +235,7 @@ body.pad .padh{display:block}.padh{display:none}
 <div id="boot"><div class="logo" style="font-size:44px">CARGANDO…</div></div>
 <div id="err"></div>
 <script>
-window.showErr=function(e){var b=document.getElementById('err');if(!b)return;var m=(e&&(e.stack||e.message))||String(e);b.style.display='block';b.textContent='Turbo Legends v1.0 · error: '+String(m).slice(0,600)+'\nToma una captura y envíala.';};
+window.showErr=function(e){var b=document.getElementById('err');if(!b)return;var m=(e&&(e.stack||e.message))||String(e);b.style.display='block';b.textContent='Turbo Legends v1.0.1 · error: '+String(m).slice(0,600)+'\nToma una captura y envíala.';};
 addEventListener('error',function(ev){showErr(ev.error||ev.message)});addEventListener('unhandledrejection',function(ev){showErr(ev.reason)});
 setTimeout(function(){var g=document.getElementById('boot');if(g&&!g.hidden){showErr('El juego no terminó de cargar en 20 s (WebGL: '+(!!document.createElement('canvas').getContext('webgl2'))+')')}},20000);
 </script>

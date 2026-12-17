@@ -8,7 +8,7 @@ import {TRACKS, buildTrack, glowTex, canvasTex} from './tracks.js';
 import {CARS, PAINTS, makeCar, wheelGeometry} from './cars.js';
 import {AU, initAudio, setSfx, setMusic, engineUpdate, sfx, musicStart, musicTempo} from './audio.js';
 
-const VERSION = 'v1.0';
+const VERSION = 'v1.0.1';
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, sgn = x => x < 0 ? -1 : 1;
 const UA = navigator.userAgent, IPAD = /iPad/.test(UA) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)), IOS = IPAD || /iPhone|iPod/.test(UA);

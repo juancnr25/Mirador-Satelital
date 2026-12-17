@@ -1,5 +1,5 @@
 // Velocity Rush — service worker. Sube CACHE en cada despliegue.
-const CACHE = 'velocity-v1.0.0';
+const CACHE = 'velocity-v1.0.1';
 const FONTS = 'velocity-fonts-v1';
 const SHELL = ['./', './index.html', './game.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
