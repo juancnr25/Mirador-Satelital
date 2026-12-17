@@ -3,7 +3,7 @@ name: Compilar APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['ceniza/**', '.github/workflows/ceniza-apk.yml']
+    paths-ignore: ['ceniza/**', '.github/workflows/ceniza-apk.yml', 'velocity/**', '.github/workflows/velocity-apk.yml']
   workflow_dispatch:
 
 permissions:

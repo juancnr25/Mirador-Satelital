@@ -31,6 +31,12 @@ jobs:
           npm ci
           sh build.sh
           cp -r dist ../dist/ceniza
+      - name: Velocity Rush (PWA en /velocity/)
+        run: |
+          cd velocity
+          npm ci
+          sh build.sh
+          cp -r dist ../dist/velocity
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
