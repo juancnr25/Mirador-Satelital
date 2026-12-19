@@ -561,17 +561,22 @@ const ms=[512,1024,2048][QL];sunL.shadow.mapSize.set(ms,ms);if(sunL.shadow.map){
 const padName=id=>/dualsense|0ce6|0df2/i.test(id)?'DualSense':/054c|wireless controller|dualshock/i.test(id)?'DualShock 4':'Mando';
 function setPadUI(on){GP.active=on;document.body.classList.toggle('pad',on);hintTxt='';$('padline').textContent=GP.idx!=null?`${GP.name} conectado: pulsa ✕ para jugar`:''}
 // Algunos teléfonos exponen el lector de huella u otros sensores como "mandos": se ignoran.
+/* calibración del mando: algunos PS reportan R2/L2 en reposo cerca de .5 con ruido; se guarda el reposo de cada botón y eje al conectar */
+const PADC={id:null,base:[],held:[],abase:[]};
+function padCal(gp){const id=gp.index+'|'+gp.id;if(PADC.id!==id){PADC.id=id;PADC.base=gp.buttons.map(b=>{const v=b?(typeof b==='object'?b.value:b):0;return v>.6?0:v});PADC.held=gp.buttons.map(()=>false);PADC.abase=Array.from(gp.axes,a=>Math.abs(a||0)>.3?a:0)}}
+function padBtns(gp){padCal(gp);return gp.buttons.map((b,i)=>{const v=b?(typeof b==='object'?b.value:b):0;if(v<PADC.base[i])PADC.base[i]=v;const bs=PADC.base[i]||0,nv=bs>=.99?0:Math.max(0,(v-bs)/(1-bs));let h=PADC.held[i]?nv>.3:nv>.6;if(!h&&v===0&&b&&b.pressed)h=true;PADC.held[i]=h;return h})}
+const padAxis=(gp,i)=>{padCal(gp);const v=(gp.axes[i]||0)-(PADC.abase[i]||0);return Math.max(-1,Math.min(1,v))};
 const realPad=p=>!!p&&p.connected&&!/uinput|fpc|goodix|fingerprint|gpio|sensor|touch|keys|virtual/i.test(p.id)&&p.buttons.length>=12&&p.axes.length>=2&&(p.mapping==='standard'||/054c|dualshock|dualsense|wireless controller|xbox|gamepad|controller/i.test(p.id));
-addEventListener('gamepadconnected',e=>{if(!realPad(e.gamepad))return;GP.idx=e.gamepad.index;GP.name=padName(e.gamepad.id);GP.prev=e.gamepad.buttons.map(b=>b.pressed);toastMsg(GP.name.toUpperCase()+' DETECTADO',2);$('padline').textContent=`${GP.name} detectado: pulsa ✕ para jugar`});
+addEventListener('gamepadconnected',e=>{if(!realPad(e.gamepad))return;GP.idx=e.gamepad.index;GP.name=padName(e.gamepad.id);GP.prev=padBtns(e.gamepad);toastMsg(GP.name.toUpperCase()+' DETECTADO',2);$('padline').textContent=`${GP.name} detectado: pulsa ✕ para jugar`});
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index!==GP.idx)return;const was=GP.active;GP.idx=null;gjoy.x=gjoy.y=0;K.gj=K.ga=0;setPadUI(false);if(was){toastMsg('MANDO DESCONECTADO',2);if(state==='play'&&!paused)setPause(true)}});
 function setPause(on){if(on&&state!=='play')return;paused=on;$('pause').style.display=on?'grid':'none';if(on){gjoy.x=gjoy.y=0;for(const k in K)K[k]=0}}
 function pollPad(dt){if(!navigator.getGamepads)return;const pads=navigator.getGamepads();let gp=curPad();
-if(!gp){for(const p of pads)if(realPad(p)){gp=p;GP.idx=p.index;GP.name=padName(p.id);GP.prev=p.buttons.map(b=>b.pressed);break}}if(!gp)return;
-const B=i=>{const x=gp.buttons[i];return !!x&&(x.pressed||x.value>.5)},edge=i=>B(i)&&!GP.prev[i];
+if(!gp){for(const p of pads)if(realPad(p)){gp=p;GP.idx=p.index;GP.name=padName(p.id);GP.prev=padBtns(p);break}}if(!gp)return;
+const HB=padBtns(gp),B=i=>!!HB[i],edge=i=>B(i)&&!GP.prev[i];
 const dz=v=>Math.abs(v||0)<.16?0:((v-Math.sign(v)*.16)/.84);
-let lx=dz(gp.axes[0]),ly=dz(gp.axes[1]);if(B(14))lx=-1;if(B(15))lx=1;if(B(12))ly=-1;if(B(13))ly=1;
-const rx=dz(gp.axes[2]),ry=dz(gp.axes[3]);
-if(!GP.active){const pressedNew=gp.buttons.some((b,i)=>b.pressed&&!GP.prev[i]);if(Math.hypot(lx,ly)>.5||Math.hypot(rx,ry)>.5||pressedNew)setPadUI(true);else{GP.prev=gp.buttons.map(b=>b.pressed||b.value>.5);return}}
+let lx=dz(padAxis(gp,0)),ly=dz(padAxis(gp,1));if(B(14))lx=-1;if(B(15))lx=1;if(B(12))ly=-1;if(B(13))ly=1;
+const rx=dz(padAxis(gp,2)),ry=dz(padAxis(gp,3));
+if(!GP.active){const pressedNew=HB.some((h,i)=>h&&!GP.prev[i]);if(Math.hypot(lx,ly)>.5||Math.hypot(rx,ry)>.5||pressedNew)setPadUI(true);else{GP.prev=HB;return}}
 if((state==='title'&&!$('go').hidden)||(state==='end'&&endT>1.6)){if(edge(0)||edge(9))start()}
 else if(paused){if(edge(9)||edge(0)||edge(1))setPause(false)}
 else if(state==='play'){
@@ -580,11 +585,11 @@ gjoy.x=lx;gjoy.y=ly;
 const cs=(B(4)?-1.6:0)+(B(5)?1.6:0);
 if(rx||ry||cs){const cx=Math.sign(rx)*Math.pow(Math.abs(rx),1.6);cam.yaw+=(cx*3+cs)*dt;cam.pitch=Math.max(.06,Math.min(1.1,cam.pitch+ry*1.7*dt));cam.manual=2.5}
 if(edge(0))K.jP=1;K.gj=B(0)?1:0;
-const act=B(2)||B(1)||B(7);if(act&&!GP.actPrev)K.aP=1;K.ga=act?1:0;GP.actPrev=act;
+const act=B(2)||B(1);if(act&&!GP.actPrev)K.aP=1;K.ga=act?1:0;GP.actPrev=act;
 if(edge(3)){cam.yaw=P.yaw;cam.pitch=.4;cam.manual=2.5}
 if(edge(8)){respawn();fade=.6;toastMsg('PUNTO DE CONTROL',1.2)}}}
 else{gjoy.x=gjoy.y=0;K.gj=K.ga=0}
-GP.prev=gp.buttons.map(b=>b.pressed||b.value>.5)}
+GP.prev=HB}
 const padText=t=>t.replace('Muévete con el joystick o WASD. Arrastra para girar la cámara','Mueve con el stick izquierdo y gira la cámara con el derecho. ✕ salta, □ es acción').replace(/ACCIÓN/g,'□');
 
 /* ================= BUCLE ================= */

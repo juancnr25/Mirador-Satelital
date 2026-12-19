@@ -1,5 +1,5 @@
 // Ceniza 3D — service worker. Sube CACHE en cada despliegue.
-const CACHE = 'ceniza-v1.6.1';
+const CACHE = 'ceniza-v1.6.2';
 const FONTS = 'ceniza-fonts-v1';
 const SHELL = ['./', './index.html', './game.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];

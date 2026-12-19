@@ -8,7 +8,7 @@ import {TRACKS, buildTrack, glowTex, canvasTex} from './tracks.js';
 import {BIKES, RIVALS, makeBike} from './bikes.js';
 import {AU, initAudio, setSfx, setMusic, engineUpdate, sfx, musicStart, musicTempo} from './audio.js';
 
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, sgn = x => x < 0 ? -1 : 1;
 const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
@@ -150,9 +150,19 @@ function pollPad(dt) {
   for (const q of pads) if (realPad(q)) { p = q; break; }
   curPad = p; for (let i = 0; i < 17; i++) GP.pb[i] = GP.b[i];
   if (!p) { GP.b.fill(false); GP.v.fill(0); GP.ax.fill(0); return; }
+  // calibración: algunos PS reportan R2/L2 en reposo cerca de .5 con ruido (aceleraba/frenaba solo).
+  // Se guarda el reposo de cada botón y eje al conectar y se exige superar ese reposo con histéresis.
+  const pid = p.index + '|' + p.id;
+  if (GP.pid !== pid) { GP.pid = pid; GP.base = []; GP.held = []; GP.abase = []; for (let i = 0; i < 17; i++) { const bt = p.buttons[i], v = bt ? (typeof bt === 'object' ? bt.value : bt) : 0; GP.base[i] = v > .6 ? 0 : v; GP.held[i] = false; } for (let i = 0; i < 4; i++) { const a = p.axes[i] || 0; GP.abase[i] = Math.abs(a) > .3 ? a : 0; } }
   let any = false;
-  for (let i = 0; i < 17; i++) { const bt = p.buttons[i]; const v = bt ? (typeof bt === 'object' ? bt.value : bt) : 0, pr = bt ? (typeof bt === 'object' ? bt.pressed || v > .3 : v > .5) : false; GP.b[i] = pr; GP.v[i] = v; if (pr) any = true; }
-  for (let i = 0; i < 4; i++) { const a = p.axes[i] || 0; GP.ax[i] = Math.abs(a) < .14 ? 0 : a; if (GP.ax[i]) any = true; }
+  for (let i = 0; i < 17; i++) {
+    const bt = p.buttons[i], v = bt ? (typeof bt === 'object' ? bt.value : bt) : 0;
+    if (v < GP.base[i]) GP.base[i] = v;
+    const bs = GP.base[i], nv = bs >= .99 ? 0 : Math.max(0, (v - bs) / (1 - bs));
+    let h = GP.held[i] ? nv > .3 : nv > .6; if (!h && v === 0 && bt && bt.pressed) h = true;
+    GP.held[i] = h; GP.b[i] = h; GP.v[i] = nv > .15 ? (nv - .15) / .85 : 0; if (h) any = true;
+  }
+  for (let i = 0; i < 4; i++) { const a = clamp((p.axes[i] || 0) - GP.abase[i], -1, 1); GP.ax[i] = Math.abs(a) < .14 ? 0 : a; if (GP.ax[i]) any = true; }
   if (any && !padOn) { padOn = true; usingTouch = false; uiMode(); toast(padName(p.id) + ' conectado'); }
 }
 function rumble(strong, weak, ms) {
