@@ -16,20 +16,18 @@ const cv=$('cv'),area=$('area');
 /* ================= CAMPAÑAS ================= */
 // 8 campañas sobre el mismo templo: cada una cambia la atmósfera, refleja el recorrido (las pares) y endurece a los enemigos.
 const CAMPS=[
-{n:'Ruinas del Alba',t:'El Guardián despierta entre las ruinas doradas. Aprende a esquivar a los perros y a esconderte de los drones.',fog:0x8a6c45,fogD:.03,sky:['#3a291a','#8f6c42','#b48a55'],hemi:[0xffdca8,0x2a1d12,.62],sun:[0xffc878,1.9],ash:0xffe6b8,ashS:.06,ashV:-1,stone:0x8a7253,dark:0x4e3f30,floor:0x7a6448,arch:0x7d6648,ground:0x5e4a33,far:0x8e7553,pil:0xffffff,mir:false},
-{n:'Tormenta de Ceniza',t:'Una tormenta gris cubre el templo. El camino está invertido y ahora te persiguen tres perros.',fog:0x4a4a52,fogD:.036,sky:['#16161c','#4a4a56','#74747e'],hemi:[0xc8d0e0,0x1a1a20,.6],sun:[0xd0d8e8,1.4],ash:0xd8d8e0,ashS:.07,ashV:-1.6,stone:0x7a7672,dark:0x48464a,floor:0x6a6662,arch:0x6e6a66,ground:0x3a3a3e,far:0x5a5a60,pil:0xb0c0ff,mir:true},
-{n:'Forja Carmesí',t:'Las brasas suben desde la forja. Un dron nuevo vigila la placa y más murciélagos anidan en las vigas.',fog:0x5a2014,fogD:.032,sky:['#1a0604','#6a1c0c','#c0461c'],hemi:[0xffb090,0x2a0a04,.62],sun:[0xff7a48,1.8],ash:0xff8a3a,ashS:.07,ashV:1.2,stone:0x7e4c3a,dark:0x4a2a20,floor:0x6a4030,arch:0x7a4636,ground:0x3a1a10,far:0x6a3a2a,pil:0xff9060,mir:false},
-{n:'Templo Sumergido',t:'El agua inundó el santuario. La plataforma del abismo se mueve más rápido y la niebla no deja ver lejos.',fog:0x1e4a4a,fogD:.038,sky:['#061416','#1e4a4c','#3a7a76'],hemi:[0xa8f4e4,0x0a1a1a,.62],sun:[0x9af0e0,1.5],ash:0xb8fff4,ashS:.05,ashV:.8,stone:0x4e6e66,dark:0x2a4040,floor:0x3e5a54,arch:0x4a6a62,ground:0x16302e,far:0x3a5a56,pil:0x80fff0,mir:true},
-{n:'Invierno Gris',t:'La nieve cae sobre las ruinas. Los drones te fijan más rápido y los murciélagos atacan antes.',fog:0xb8c0c8,fogD:.03,sky:['#5a6470','#a8b4c0','#dce4ec'],hemi:[0xf4f8ff,0x404850,.82],sun:[0xffffff,1.6],ash:0xffffff,ashS:.1,ashV:-.7,stone:0x9ea2aa,dark:0x5a5e66,floor:0x8e929a,arch:0x9498a0,ground:0xc8ccd4,far:0xa8acb4,pil:0xe0f0ff,mir:false},
-{n:'Desierto de Cristal',t:'Un atardecer violeta sobre el desierto. Cuatro perros más veloces y drones por todas partes.',fog:0x5a3a6a,fogD:.03,sky:['#1a0a2a','#5a3a7a','#c87ab4'],hemi:[0xe8b8ff,0x1a0a20,.64],sun:[0xffa0d4,1.7],ash:0xf0b0ff,ashS:.06,ashV:-1,stone:0x7e6890,dark:0x4a3a58,floor:0x64506e,arch:0x76608a,ground:0x3a2a48,far:0x6a5480,pil:0xff90e0,mir:true},
-{n:'Ciudad de los Drones',t:'Noche roja. Once drones patrullan el templo y no perdonan un descuido. Muévete de sombra en sombra.',fog:0x1c0a12,fogD:.04,sky:['#05020a','#1e0a16','#5a0c1e'],hemi:[0xff9aa8,0x05020a,.55],sun:[0xff5068,1.3],ash:0xff6070,ashS:.06,ashV:-1.2,stone:0x5a4652,dark:0x342630,floor:0x463842,arch:0x52404c,ground:0x1a1016,far:0x3e2e38,pil:0xff3050,mir:false},
-{n:'Santuario del Oro',t:'La última prueba. Al final del santuario espera la caja con las monedas de oro del templo. Todos los peligros, al máximo.',fog:0x6a5020,fogD:.028,sky:['#1a1206','#7a5a20','#e8b850'],hemi:[0xffeaa8,0x2a1e08,.72],sun:[0xffd478,2],ash:0xffdc6a,ashS:.07,ashV:.9,stone:0x9e8454,dark:0x5a4626,floor:0x7e6842,arch:0x967c4e,ground:0x4a3a18,far:0x8a7044,pil:0xffd060,mir:true}];
+{n:'Ruinas del Alba',t:'El Guardián despierta entre las ruinas doradas. Aprende a escapar de los perros, a empujar cajas y a esconderte de los drones.',fog:0x8a6c45,fogD:.03,sky:['#3a291a','#8f6c42','#b48a55'],hemi:[0xffdca8,0x2a1d12,.62],sun:[0xffc878,1.9],ash:0xffe6b8,ashS:.06,ashV:-1,stone:0x8a7253,dark:0x4e3f30,floor:0x7a6448,arch:0x7d6648,ground:0x5e4a33,far:0x8e7553,pil:0xffffff,mir:false},
+{n:'Tormenta de Ceniza',t:'Una tormenta gris cubre el templo. Escalones de piedra, plataformas sobre la lava y tres perros sueltos.',fog:0x4a4a52,fogD:.036,sky:['#16161c','#4a4a56','#74747e'],hemi:[0xc8d0e0,0x1a1a20,.6],sun:[0xd0d8e8,1.4],ash:0xd8d8e0,ashS:.07,ashV:-1.6,stone:0x7a7672,dark:0x48464a,floor:0x6a6662,arch:0x6e6a66,ground:0x3a3a3e,far:0x5a5a60,pil:0xb0c0ff,mir:true},
+{n:'Forja Carmesí',t:'Las brasas suben desde la forja. Una plataforma te cruza la lava y un corredor lleno de drones protege el santuario.',fog:0x5a2014,fogD:.032,sky:['#1a0604','#6a1c0c','#c0461c'],hemi:[0xffb090,0x2a0a04,.62],sun:[0xff7a48,1.8],ash:0xff8a3a,ashS:.07,ashV:1.2,stone:0x7e4c3a,dark:0x4a2a20,floor:0x6a4030,arch:0x7a4636,ground:0x3a1a10,far:0x6a3a2a,pil:0xff9060,mir:false},
+{n:'Templo Sumergido',t:'El agua inundó el santuario. La perrera está escondida en lo profundo y las plataformas se mueven más rápido.',fog:0x1e4a4a,fogD:.038,sky:['#061416','#1e4a4c','#3a7a76'],hemi:[0xa8f4e4,0x0a1a1a,.62],sun:[0x9af0e0,1.5],ash:0xb8fff4,ashS:.05,ashV:.8,stone:0x4e6e66,dark:0x2a4040,floor:0x3e5a54,arch:0x4a6a62,ground:0x16302e,far:0x3a5a56,pil:0x80fff0,mir:true},
+{n:'Invierno Gris',t:'La nieve cae sobre las ruinas. Los perros despiertan apenas entras y los drones te fijan más rápido.',fog:0xb8c0c8,fogD:.03,sky:['#5a6470','#a8b4c0','#dce4ec'],hemi:[0xf4f8ff,0x404850,.82],sun:[0xffffff,1.6],ash:0xffffff,ashS:.1,ashV:-.7,stone:0x9ea2aa,dark:0x5a5e66,floor:0x8e929a,arch:0x9498a0,ground:0xc8ccd4,far:0xa8acb4,pil:0xe0f0ff,mir:false},
+{n:'Desierto de Cristal',t:'Un atardecer violeta sobre el desierto. El recorrido más largo hasta ahora, con cuatro perros más veloces.',fog:0x5a3a6a,fogD:.03,sky:['#1a0a2a','#5a3a7a','#c87ab4'],hemi:[0xe8b8ff,0x1a0a20,.64],sun:[0xffa0d4,1.7],ash:0xf0b0ff,ashS:.06,ashV:-1,stone:0x7e6890,dark:0x4a3a58,floor:0x64506e,arch:0x76608a,ground:0x3a2a48,far:0x6a5480,pil:0xff90e0,mir:true},
+{n:'Ciudad de los Drones',t:'Noche roja. Drones en cada corredor y plataformas sobre el vacío. Muévete de sombra en sombra.',fog:0x1c0a12,fogD:.04,sky:['#05020a','#1e0a16','#5a0c1e'],hemi:[0xff9aa8,0x05020a,.55],sun:[0xff5068,1.3],ash:0xff6070,ashS:.06,ashV:-1.2,stone:0x5a4652,dark:0x342630,floor:0x463842,arch:0x52404c,ground:0x1a1016,far:0x3e2e38,pil:0xff3050,mir:false},
+{n:'Santuario del Oro',t:'La última prueba: todas las salas del templo, todos los peligros al máximo y, al final, la caja con las monedas de oro.',fog:0x6a5020,fogD:.028,sky:['#1a1206','#7a5a20','#e8b850'],hemi:[0xffeaa8,0x2a1e08,.72],sun:[0xffd478,2],ash:0xffdc6a,ashS:.07,ashV:.9,stone:0x9e8454,dark:0x5a4626,floor:0x7e6842,arch:0x967c4e,ground:0x4a3a18,far:0x8a7044,pil:0xffd060,mir:true}];
 let CAMP=1;try{CAMP=Math.max(1,Math.min(8,+localStorage.getItem('ceniza-cur')||1))}catch(e){}
 const CF=CAMPS[CAMP-1],CI=CAMP-1,MIR=!!CF.mir,MS=MIR?-1:1;
 // dificultad que escala con la campaña
 const HN=[2,3,3,3,3,4,4,4][CI],HS=9.2+CI*.22,SUSR=2.2*(1+CI*.07),LOCKT=.75-CI*.03,BWU=.7-CI*.03,BDV=11+CI*.4,MOVS=.8+CI*.06,MOVA=Math.min(3.3,2.6+CI*.1),FCD=2.2+CI*.1,REGEN=4.5+CI*.3;
-const XDRONE=[[126,-3,'saucer'],[136,4,'ex7'],[188,0,'saucer'],[147,4,'ex7'],[78,-3,'ex7'],[160,-4,'saucer'],[62,3,'saucer']].slice(0,[0,0,1,2,3,4,6,7][CI]);
-const XROOST=[[40,0,36],[128,-3,124],[150,3,146],[188,0,183],[96,4,92],[136,3,132]].slice(0,[0,1,2,3,3,4,5,6][CI]);
 const PROG_K='ceniza-prog';
 function loadProg(){let p={};try{p=JSON.parse(localStorage.getItem(PROG_K)||'{}')||{}}catch(e){}return Object.assign({unl:1,coins:0,best:{},shards:{},done:{},treasure:false},p)}
 function saveProg(p){try{localStorage.setItem(PROG_K,JSON.stringify(p))}catch(e){}}
@@ -85,75 +83,107 @@ if(mat){const w=x1-x0,h=y1-y0,d=z1-z0,m=add(new THREE.BoxGeometry(w,h,d),mat,(x0
 const uv=m.geometry.attributes.uv,nr=m.geometry.attributes.normal;for(let i=0;i<uv.count;i++){const ax=Math.abs(nr.getX(i)),ay=Math.abs(nr.getY(i));const su=ax>.5?d:w,sv=ay>.5?d:h;uv.setXY(i,uv.getX(i)*su/3,uv.getY(i)*sv/3)}b.mesh=m}return b}
 function edge(x0,z0,x1,z1,y){add(new THREE.BoxGeometry(Math.max(.08,x1-x0),.07,Math.max(.08,z1-z0)),mEdge,(x0+x1)/2,y+.035,(z0+z1)/2,false,false)}
 const ZW=8.5;
-// suelos: fosos en x 18-21 y abismo en x 179-191
-B(-6,-3,-ZW,18,0,ZW,mFloor,{cast:false});B(21,-3,-ZW,179,0,ZW,mFloor,{cast:false});B(191,-3,-ZW,204,0,ZW,mFloor,{cast:false});
-// paredes invisibles del pasillo y muros de los extremos
-B(-8,0,ZW,206,14,ZW+2,null);B(-8,0,-ZW-2,206,14,-ZW,null);B(-8,0,-ZW,-6,14,ZW,mDark);B(204,0,-ZW,206,14,ZW,mDark);
-// zona A
-B(10,0,-ZW,10.8,1,3,mConc);
-// zona B: muros bajos y plataforma de escape
-B(33,0,-ZW,33.8,1,-2,mConc);B(38,0,1,38.8,1,ZW,mConc);B(42.5,0,-4,43.3,1,2.5,mConc);
-B(46,0,-ZW,58,2.4,ZW,mConc);edge(45.97,-ZW,46.05,ZW,2.4);
-// zona C: bloques de cobertura
+// ---------- recorrido por salas: cada campaña encadena salas distintas ----------
 const covers=[];const cover=(x,z0,z1)=>{const b=B(x-.4,0,z0,x+.4,2.6,z1,mDark);b.mesh.material=mDark.clone();b.mesh.material.transparent=true;b.op=1;covers.push(b);b.cap=add(new THREE.BoxGeometry(.9,.25,z1-z0+.1),mConc.clone(),x,2.72,(z0+z1)/2,true,true);b.cap.material.transparent=true};
-cover(65,-3,.5);cover(71,2,5.5);cover(79,-5.5,-1.5);cover(87,1,4.5);cover(93,-4,-.5);
-// zona D: terraza alta
-B(100,0,-ZW,120,3.6,ZW,mConc);edge(99.97,-ZW,100.05,ZW,3.6);edge(119.95,-ZW,120.03,ZW,3.6);
-// zonas F y G
-cover(150,-5,-1.5);cover(159,1,4.5);cover(172,-2,1.5);cover(177,3,6.5);cover(193,0,3.5);
-// abismo final: plataforma fija y plataforma móvil
 const mPlat=M(CF.stone,{map:concTex});
-B(181.6,-.6,-1.6,184,0,1.6,mPlat);edge(181.6,-1.6,184,-1.55,0);edge(181.6,1.55,184,1.6,0);edge(181.6,-1.6,181.65,1.6,0);edge(183.95,-1.6,184,1.6,0);
-const mover={x0:186.4,x1:188.6,hz:1.4,y0:.2,y1:.8,z:0,box:{x0:186.4,y0:.2,z0:-1.4,x1:188.6,y1:.8,z1:1.4},dz:0};
-mover.mesh=add(new THREE.BoxGeometry(2.2,.6,2.8),mPlat,187.5,.5,0);
-{const g=new THREE.Group();for(const [w,d,x,z] of [[2.2,.07,0,-1.4],[2.2,.07,0,1.4],[.07,2.8,-1.1,0],[.07,2.8,1.1,0]])add(new THREE.BoxGeometry(w,.07,d),mEdge,x,.33,z,false,false,g);mover.mesh.add(g);
-for(const s of [-1,1])add(new THREE.CylinderGeometry(.03,.03,14),mMetal,s*.9,7.3,0,false,false,mover.mesh)}
-add(new THREE.PlaneGeometry(12,18).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x9a2a10,fog:false}),185,-7,0,false,false);
-for(let i=0;i<6;i++)halo(0xff4a1a,6+rnd()*4,.35,null,180+rnd()*10,-5.5,-6+rnd()*12);
+const floorSeg=[],gates=[],plates=[],levers=[],movers=[],kennels=[],crate0=[],cps=[],hints=[],zones=[],objs=[],shardPos=[],droneDefs=[],roostDefs=[];
+const CS=1.6;let crates=[];let EXIT=0,EXB=0,LEND=0,MZ=1;
+const zc=z=>z*MZ,zr=(z0,z1)=>MZ>0?[z0,z1]:[-z1,-z0];
+const floor=(x0,x1)=>floorSeg.push([x0,x1]);
+const hint=(x0,x1,t,c)=>hints.push([x0,x1,t,c]);
+const zone=(x0,x1,yaw,pitch,dist,poi,b)=>zones.push({x0,x1,yaw:yaw*MZ,pitch,dist,poi,b});
+const obj=(x0,x1,f)=>objs.push({x0,x1,f});
+const shard=(x,y,z)=>shardPos.push([x,y,zc(z)]);
+const drone=(x,z,type,ax=5,az=4,sp=.3)=>droneDefs.push({bx:x,bz:zc(z),ax,az,sp:sp+rnd()*.04,ph:rnd()*6,type});
+const roost=(x,z,trig)=>roostDefs.push([x,zc(z),trig]);
+const cpAt=(x,z)=>{const l=cps[cps.length-1];if(l&&x-l.x<4)return;cps.push({x,z:zc(z)})};
+const barrel=(x,z,y=0)=>{z=zc(z);B(x-.5,y,z-.5,x+.5,y+1.3,z+.5,null);add(new THREE.CylinderGeometry(.5,.5,1.3,14),rnd()<.5?mRust:mMetal,x,y+.65,z)};
+const lowWall=(x,z0,z1,h=1)=>{[z0,z1]=zr(z0,z1);B(x,0,z0,x+.8,h,z1,mConc)};
+const blockE=(x0,x1,h)=>{B(x0,0,-ZW,x1,h,ZW,mConc);edge(x0-.03,-ZW,x0+.05,ZW,h);edge(x1-.05,-ZW,x1+.03,ZW,h)};
+const coverZ=(x,z0,z1)=>{[z0,z1]=zr(z0,z1);cover(x,z0,z1)};
+const platE=(x0,x1,y,z,hz=1.6)=>{B(x0,y-.6,z-hz,x1,y,z+hz,mPlat);edge(x0,z-hz,x1,z-hz+.05,y);edge(x0,z+hz-.05,x1,z+hz,y);edge(x0,z-hz,x0+.05,z+hz,y);edge(x1-.05,z-hz,x1,z+hz,y)};
+const pitFx=(x0,x1)=>add(new THREE.BoxGeometry(x1-x0,1,17),M(0x15110d),(x0+x1)/2,-6,0,false,true);
+const lavaFx=(x0,x1)=>{add(new THREE.PlaneGeometry(x1-x0,18).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x9a2a10,fog:false}),(x0+x1)/2,-7,0,false,false);for(let i=0;i<Math.max(3,(x1-x0)/2);i++)halo(0xff4a1a,6+rnd()*4,.35,null,x0+rnd()*(x1-x0),-5.5,-6+rnd()*12)};
+const EXD=Math.floor(CI/3); // drones extra por sala según la campaña
+const ROOMS={
+start(X){floor(X-6,X+10);cps.push({x:X+2,z:0});hint(X-6,X+8,'Muévete con el joystick o WASD. Arrastra para girar la cámara');shard(X+6,1.3,-6);zone(X-9,X+10,0,.34,8.5,null,.12);return X+10},
+wall(X){floor(X,X+8);lowWall(X+2,-ZW,3);shard(X+2.4,1.9,-6);hint(X,X+8,'Camina contra el muro bajo para treparlo, o rodéalo');zone(X,X+8,0,.34,8.5,()=>({x:X+8,y:0,z:P.z}),.12);return X+8},
+pit(X){floor(X,X+2);floor(X+5,X+8);pitFx(X+2,X+5);hint(X,X+5,'Salta el foso');zone(X,X+8,0,.34,8.5,()=>({x:X+5,y:0,z:P.z}),.15);obj(X,X+5,()=>({x:X+6,y:.6,z:P.z}));cpAt(X+6.5,0);return X+8},
+kennel(X){floor(X,X+40);const k={x0:X+3,x1:X+7.5,s:MZ,trig:X+9,esc:X+25,released:false,door:0};[k.z0,k.z1]=zr(-ZW,-5);k.zi=MZ>0?k.z1:k.z0;kennels.push(k);B(k.x0,0,k.z0,k.x1,2.3,k.z1,null);
+cpAt(X+1.5,4);lowWall(X+12,-ZW,-2);lowWall(X+17,1,ZW);lowWall(X+21.5,-4,2.5);blockE(X+25,X+37,2.4);barrel(X+9,-7.6);barrel(X+10.2,-7.4);shard(X+14,1.1,6.5);shard(X+31,3.3,-7);
+hint(X,X+9,'Algo se mueve dentro de esa jaula. Sigue avanzando',()=>!k.released);hint(X+9,X+25,'¡Corre! Los bordes dorados se pueden escalar y los perros no trepan',()=>k.released);hint(X+25,X+37,'Aquí arriba no te alcanzan. Baja por el otro lado');
+zone(X,X+9,-.35,.34,8.5,()=>({x:X+5,y:1,z:zc(-6.5)}),.25);zone(X+9,X+25,-.7,.46,10.5,()=>({x:X+26,y:2.4,z:P.z}),.2);zone(X+25,X+40,-.45,.5,9.5,()=>({x:X+39,y:0,z:P.z}),.15);
+obj(X,X+9,()=>null);obj(X+9,X+25,()=>({x:X+26.5,y:3.2,z:Math.max(-6,Math.min(6,P.z))}));obj(X+25,X+37,()=>({x:X+38,y:.6,z:P.z}));cpAt(X+39,0);return X+40},
+drones(X){floor(X,X+32);roost(X+4,-3,X+1);roost(X+4,3,X+1);coverZ(X+7,-3,.5);coverZ(X+13,2,5.5);coverZ(X+21,-5.5,-1.5);coverZ(X+29,1,4.5);crate0.push([X+17,0,zc(-6.2)]);
+drone(X+11,-1,'saucer',5,4.5,.3);drone(X+28,2,'ex7',6,4,.27);if(EXD>0)drone(X+20,4,'ex7',4.5,3.5,.32);if(EXD>1)drone(X+4,-3,'saucer',3.5,3,.34);barrel(X+10,7.4);barrel(X+26,-7.4);shard(X+21,3.7,-3.5);shard(X+31,1.1,7.4);
+hint(X,X+6,'Murciélagos robot: pulsa ACCIÓN lejos de las cajas para lanzar un destello con el farol y aturdirlos');hint(X+6,X+14,'Los drones escanean, fijan el objetivo y disparan. Escóndete detrás de los bloques');hint(X+14,X+22,'Puedes empujar las cajas y usarlas como escudo');
+zone(X,X+32,-.25,.62,11,nearDrone,.18);obj(X,X+32,()=>({x:X+33,y:.8,z:P.z}));return X+32},
+terrace(X){floor(X,X+33);cpAt(X+1.5,-6);const ci=crate0.push([X+6,0,zc(4)])-1;blockE(X+11,X+31,3.6);roost(X+21,-4,X+15);roost(X+21,0,X+15);roost(X+21,4,X+15);barrel(X+25,7.4,3.6);shard(X+29,4.6,-7);
+hint(X,X+11,'Empuja la caja contra el borde dorado, súbete y salta para agarrarte. Mantén ACCIÓN para arrastrarla');hint(X+11,X+31,'Desde arriba se ve el templo entero. Baja por el otro lado');
+zone(X,X+11,-.3,.5,9.5,()=>({x:X+11,y:3.6,z:P.z}),.25);zone(X+11,X+33,-.2,.55,9.5,()=>({x:X+31,y:3.6,z:P.z}),.2);
+obj(X,X+11,()=>P.y>1?{x:X+12,y:4.4,z:P.z}:{x:crates[ci].x,y:2.2,z:crates[ci].z});obj(X+11,X+31,()=>({x:X+32,y:.8,z:P.z}));return X+33},
+plate(X){floor(X,X+22);cpAt(X+1.5,0);const ci=crate0.push([X+3.5,0,zc(-5)])-1;const pl={x:X+10,z:0,s:2.4,down:false};plates.push(pl);gates.push({x:X+19,open:0,kind:'plate',ref:plates.length-1});shard(X+13,1.1,-7);barrel(X+15,7.4);
+hint(X,X+19,'Arrastra la caja hasta la placa con ACCIÓN. La compuerta solo se abre con peso encima');zone(X,X+19.6,-.95,.55,10.5,()=>({x:pl.x,y:0,z:pl.z}),.32);
+obj(X,X+19.6,()=>pl.down?{x:X+20,y:1.2,z:0}:(Math.abs(crates[ci].x-pl.x)>2||Math.abs(crates[ci].z-pl.z)>2?{x:crates[ci].x,y:2.2,z:crates[ci].z}:{x:pl.x,y:.6,z:pl.z}));cpAt(X+20.5,0);return X+22},
+lever(X){floor(X,X+27);coverZ(X+9,-5,-1.5);coverZ(X+18,1,4.5);const lv={x:X+14,z:zc(-7.4),on:false};levers.push(lv);B(lv.x-.45,0,lv.z-.35,lv.x+.45,1.8,lv.z+.35,null);drone(X+14,-2.5,'ex7',5,3.5,.33);if(EXD>1)drone(X+6,3,'saucer',4,3,.3);barrel(X+5,7.4);shard(X+18,3.7,2.7);
+gates.push({x:X+24,open:0,kind:'lever',ref:levers.length-1});hint(X+3,X+24,'Activa el santuario con ACCIÓN cuando el dron mire a otro lado');zone(X,X+24.6,-.3,.6,10.5,()=>lv.on?{x:X+24,y:1,z:0}:{x:lv.x,y:1,z:lv.z},.28);
+obj(X,X+24.6,()=>lv.on?{x:X+25,y:1.2,z:0}:{x:lv.x,y:2.6,z:lv.z});cpAt(X+25.5,0);return X+27},
+chasm(X){floor(X,X+13);floor(X+25,X+27);cpAt(X+1,0);coverZ(X+6,-2,1.5);coverZ(X+11,3,6.5);drone(X+8,0,'saucer',5,5,.3);roost(X+8,0,X+3);platE(X+15.6,X+18,0,0);const mv={x:X+21.5,z:0,ax:'z',amp:MOVA,spd:MOVS,ph:0,w:2.2,d:2.8};movers.push(mv);lavaFx(X+13,X+25);shard(X+17.4,1,-1.1);
+hint(X+12,X+25,'Salta por las plataformas flotantes. La segunda se mueve');zone(X,X+12,-.25,.62,11,nearDrone,.15);zone(X+12,X+27,-.6,.5,10,()=>({x:mv.x,y:.8,z:mv.z+mv.off}),.32);
+obj(X,X+12,()=>({x:X+13,y:.8,z:0}));obj(X+12,X+18.2,()=>({x:X+16.8,y:.8,z:0}));obj(X+18.2,X+25,()=>P.x<X+20.2?{x:mv.x,y:1.6,z:mv.z+mv.off}:{x:X+26,y:.8,z:P.z});return X+27},
+steps(X){floor(X,X+24);cpAt(X+1.5,0);blockE(X+3,X+6,1);blockE(X+6,X+9,2);blockE(X+9,X+17,3);blockE(X+17,X+20,2);blockE(X+20,X+23,1);roost(X+13,-3,X+8);roost(X+13,3,X+8);if(CI>=3)drone(X+13,0,'saucer',4,4,.3);shard(X+13,4.1,6);barrel(X+15,-7.4,3);
+hint(X,X+9,'Sube por los bloques: camina contra cada escalón para treparlo');hint(X+9,X+23,'Los murciélagos anidan arriba. Usa el destello si te rodean');
+zone(X,X+24,-.2,.5,10,()=>({x:Math.min(X+23,P.x+6),y:3,z:P.z}),.2);obj(X,X+23,()=>P.x<X+9?{x:P.x<X+3?X+3.6:P.x<X+6?X+6.6:X+9.6,y:P.x<X+3?1.6:P.x<X+6?2.6:3.6,z:P.z}:{x:X+24,y:.8,z:P.z});return X+24},
+gaps(X){floor(X,X+3);floor(X+20.4,X+24);cpAt(X+1.5,0);const pts=[[X+5.4,X+8,0,0],[X+10.4,X+13,.8,zc(1.5)],[X+15.4,X+18,0,zc(-1.5)]];for(const [a,b,y,z] of pts)platE(a,b,y,z);lavaFx(X+3,X+20.4);shard((pts[1][0]+pts[1][1])/2,1.9,1.5);if(CI>=2)roost(X+12,0,X+6);
+hint(X,X+20,'Salta de plataforma en plataforma. Mantén el salto para llegar más lejos');const nx=()=>pts.find(q=>q[1]>P.x+.3);
+zone(X,X+24,-.5,.5,10,()=>{const p=nx();return p?{x:(p[0]+p[1])/2,y:p[2],z:p[3]}:{x:X+21,y:0,z:0}},.3);obj(X,X+20.4,()=>{const p=nx();return p?{x:(p[0]+p[1])/2,y:p[2]+.8,z:p[3]}:{x:X+21.5,y:.8,z:0}});return X+24},
+xmover(X){floor(X,X+3);floor(X+16,X+19);cpAt(X+1.5,0);lavaFx(X+3,X+16);const mv={x:X+9.5,z:0,ax:'x',amp:5.1,spd:MOVS*.85,ph:Math.PI/2,w:2.6,d:3};movers.push(mv);shard(X+9.5,2,0);if(CI>=4)roost(X+9.5,2,X+4);
+hint(X,X+16,'Espera a que la plataforma se acerque y súbete. Te lleva al otro lado');zone(X,X+19,-.55,.5,10,()=>({x:mv.x+mv.off,y:.8,z:0}),.3);
+obj(X,X+16,()=>P.x<X+3.2||P.y<.5?{x:mv.x+mv.off,y:1.6,z:0}:{x:X+17,y:.8,z:0});return X+19},
+gauntlet(X){floor(X,X+36);cpAt(X+1.5,0);for(let i=0;i<7;i++){const x=X+5+i*4.5;if(i%2)coverZ(x,1.5,5.5);else coverZ(x,-5.5,-1.5)}crate0.push([X+11,0,zc(6)]);
+const nd=2+Math.floor(CI/2);for(let i=0;i<nd;i++)drone(X+7+i*(26/Math.max(1,nd-1)),i%2?2:-2,i%2?'ex7':'saucer',4.5,4,.3+i*.02);if(CI>=1)roost(X+20,0,X+15);barrel(X+3,7.4);barrel(X+33,-7.4);shard(X+14,3.7,-3.5);shard(X+27.5,3.7,3.5);
+hint(X,X+10,'Corredor de drones: avanza de bloque en bloque y espera a que el haz pase');zone(X,X+36,-.25,.62,11,nearDrone,.18);obj(X,X+36,()=>({x:X+37,y:.8,z:P.z}));return X+36},
+exit(X){floor(X,X+12);cpAt(X+.5,0);coverZ(X+1.5,0,3.5);drone(X+4,1,'ex7',4,5,.36);barrel(X+5,7.4);EXIT=X+7.5;EXB=X;if(CAMP===8)hint(X,X+12,'La caja con las monedas de oro del templo te espera al final');
+zone(X,X+20,0,.3,8,()=>({x:X+11,y:3,z:0}),.3);obj(X,X+20,()=>CAMP===8?{x:X+9.2,y:1.9,z:0}:{x:X+10,y:3.2,z:0});return X+12}};
+const LAY=[
+['start','wall','pit','kennel','drones','terrace','plate','lever','chasm','exit'],
+['start','pit','steps','kennel-','gaps','drones-','plate','chasm','exit'],
+['start','wall','kennel','xmover','terrace-','gauntlet','lever','gaps','exit'],
+['start','steps','pit','drones','xmover','plate-','kennel-','chasm','lever-','exit'],
+['start','kennel-','gaps','gauntlet-','steps','lever-','xmover','plate','exit'],
+['start','pit','drones-','kennel','terrace','chasm','gauntlet','plate-','gaps','exit'],
+['start','wall','gauntlet','xmover','kennel-','lever','steps-','drones','chasm','plate','exit'],
+['start','kennel','steps','gaps','gauntlet-','terrace','plate','xmover','lever-','chasm','drones-','exit']][CI];
+{let X=0;for(const r of LAY){MZ=r.endsWith('-')?-1:1;X=ROOMS[r.replace('-','')](X)}MZ=1;LEND=X}
+// suelo continuo donde no hay abismos
+floorSeg.sort((a,b)=>a[0]-b[0]);{const mg=[];for(const s of floorSeg){const l=mg[mg.length-1];if(l&&s[0]<=l[1]+.01)l[1]=Math.max(l[1],s[1]);else mg.push(s.slice())}for(const [a,b] of mg)B(a,-3,-ZW,b,0,ZW,mFloor,{cast:false})}
+// paredes invisibles del pasillo y muros de los extremos
+B(-8,0,ZW,LEND+2,14,ZW+2,null);B(-8,0,-ZW-2,LEND+2,14,-ZW,null);B(-8,0,-ZW,-6,14,ZW,mDark);B(LEND,0,-ZW,LEND+2,14,ZW,mDark);
+// plataformas móviles
+for(const m of movers){m.off=0;m.box=m.ax==='x'?{x0:m.x-m.w/2,y0:.2,z0:m.z-m.d/2,x1:m.x+m.w/2,y1:.8,z1:m.z+m.d/2}:{x0:m.x-m.w/2,y0:.2,z0:m.z-m.d/2,x1:m.x+m.w/2,y1:.8,z1:m.z+m.d/2};
+m.mesh=add(new THREE.BoxGeometry(m.w,.6,m.d),mPlat,m.x,.5,m.z);const g=new THREE.Group();for(const [w,d,x,z] of [[m.w,.07,0,-m.d/2],[m.w,.07,0,m.d/2],[.07,m.d,-m.w/2,0],[.07,m.d,m.w/2,0]])add(new THREE.BoxGeometry(w,.07,d),mEdge,x,.33,z,false,false,g);m.mesh.add(g);
+for(const s of [-1,1])add(new THREE.CylinderGeometry(.03,.03,14),mMetal,s*(m.w/2-.2),7.3,0,false,false,m.mesh)}
 
-// barriles con colisión
-const barrels=[[30,-7],[31.2,-6.8],[52,-7],[68,7],[84,-7.2],[114,7],[146,7],[168,-7],[197,7]];
-for(const [x,z] of barrels){B(x-.5,0,z-.5,x+.5,1.3,z+.5,null);const y=x>100&&x<120?3.6:0;add(new THREE.CylinderGeometry(.5,.5,1.3,14),rnd()<.5?mRust:mMetal,x,y+.65,z)}
-cols.forEach(b=>{if(b.x0>=113.4&&b.x1<=114.6&&b.z0>=6)b.y0+=3.6,b.y1+=3.6});
-add(new THREE.BoxGeometry(3,1,17),M(0x15110d),19.5,-6,0,false,true);
-
-// objetos de juego
-const crate0=[[75,0,-5.5],[95,0,4],[112,3.6,0]];const CS=1.6;
-let crates=[];
-const gates=[{x:140,open:0,kind:'plate'},{x:165,open:0,kind:'lever'}];
-const plate={x:130,z:0,s:2.4,down:false};
-const lever={x:155,z:-7.4,on:false};
-const EXIT=199.5;
-const KEN={x0:24,x1:28.5,z0:-ZW,z1:-5,trig:30};
-B(KEN.x0,0,KEN.z0,KEN.x1,2.3,KEN.z1,null);
-B(lever.x-.45,0,lever.z-.35,lever.x+.45,1.8,lever.z+.35,null);
-const cps=[{x:2,z:0},{x:22.5,z:4},{x:60,z:0},{x:97,z:-6},{x:141.5,z:0},{x:166.5,z:0}];
-const hints=[[-6,9,'Muévete con el joystick o WASD. Arrastra para girar la cámara'],[9,16,'Camina contra el muro bajo para treparlo, o rodéalo'],[16,21,'Salta el foso'],
-[21,30,'Algo se mueve dentro de esa jaula. Sigue avanzando'],[30,46,'¡Corre! Los bordes dorados se pueden escalar y los perros no trepan'],[46,58,'Aquí arriba no te alcanzan. Baja por el otro lado'],
-[58,64,'Murciélagos robot: pulsa ACCIÓN lejos de las cajas para lanzar un destello con el farol y aturdirlos'],[64,72,'Los drones escanean, fijan el objetivo y disparan. Escóndete detrás de los bloques'],[72,80,'Puedes empujar las cajas y usarlas como escudo'],
-[90,100,'Empuja la caja contra el borde dorado, súbete y salta para agarrarte. Mantén ACCIÓN para arrastrarla'],[100,121,'Empuja la caja por el borde'],
-[121,140,'Arrastra la caja hasta la placa con ACCIÓN. La compuerta solo se abre con peso encima'],[146,165,'Activa el santuario con ACCIÓN cuando el dron mire a otro lado'],[166,192,'Salta por las plataformas flotantes. La segunda se mueve']];
-if(CAMP===8)hints.push([192,204,'La caja con las monedas de oro del templo te espera al final']);
 
 /* ---------- Decorado: ruinas del templo ---------- */
 function archShape(span,h,spring,p){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(span,0);s.lineTo(span,h);s.lineTo(0,h);s.lineTo(0,0);
 const hole=new THREE.Path();hole.moveTo(p,0);hole.lineTo(span-p,0);hole.lineTo(span-p,spring);hole.absarc(span/2,spring,(span-2*p)/2,0,Math.PI,false);hole.lineTo(p,0);s.holes.push(hole);return s}
 const archGeo=new THREE.ExtrudeGeometry(archShape(8,14,6.5,1.3),{depth:1.4,bevelEnabled:false});
 const mArch=M(CF.arch,{map:concTex});
-for(let x=-6;x<204;x+=8){add(archGeo,mArch,x,0,ZW,true,true);add(archGeo,mArch,x,0,-ZW-1.4,true,true)}
-for(let x=-6;x<204;x+=8){for(const z of [ZW+.2,-ZW-.2]){add(new THREE.BoxGeometry(6.4,.12,.12),mMetal,x+4,1.3,z,false,false);for(let k=0;k<9;k++)add(new THREE.BoxGeometry(.06,1.2,.06),mMetal,x+1.2+k*.7,.7,z,false,false)}}
+for(let x=-6;x<LEND;x+=8){add(archGeo,mArch,x,0,ZW,true,true);add(archGeo,mArch,x,0,-ZW-1.4,true,true)}
+for(let x=-6;x<LEND;x+=8){for(const z of [ZW+.2,-ZW-.2]){add(new THREE.BoxGeometry(6.4,.12,.12),mMetal,x+4,1.3,z,false,false);for(let k=0;k<9;k++)add(new THREE.BoxGeometry(.06,1.2,.06),mMetal,x+1.2+k*.7,.7,z,false,false)}}
 // estandartes
 const banners=[];const banMat=new THREE.MeshStandardMaterial({map:bannerTex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,roughness:.9});
-for(let x=2,i=0;x<204;x+=16,i++){for(const s of [1,-1]){if((i+(s>0?0:1))%2)continue;const piv=new THREE.Group();piv.position.set(x,10.4,s*(ZW-.08));piv.rotation.y=s>0?Math.PI:0;scene.add(piv);
+for(let x=2,i=0;x<LEND;x+=16,i++){for(const s of [1,-1]){if((i+(s>0?0:1))%2)continue;const piv=new THREE.Group();piv.position.set(x,10.4,s*(ZW-.08));piv.rotation.y=s>0?Math.PI:0;scene.add(piv);
 add(new THREE.CylinderGeometry(.05,.05,1.8).rotateZ(Math.PI/2),mGold,0,0,0,false,false,piv);const b=add(new THREE.PlaneGeometry(1.5,3.75),banMat,0,-1.9,0,true,false,piv);banners.push({piv,b,ph:rnd()*6})}}
 // vigas y cables
-for(let x=-2;x<204;x+=16)add(new THREE.BoxGeometry(.7,.9,ZW*2+2),mMetal,x,13.2,0,true,false);
-for(let x=-6;x<204;x+=24){const c=new THREE.CatmullRomCurve3([new THREE.Vector3(x,11.5,-ZW),new THREE.Vector3(x+3,9.5,0),new THREE.Vector3(x+6,11.5,ZW)]);add(new THREE.TubeGeometry(c,18,.06,5),mMetal,0,0,0,true,false)}
+for(let x=-2;x<LEND;x+=16)add(new THREE.BoxGeometry(.7,.9,ZW*2+2),mMetal,x,13.2,0,true,false);
+for(let x=-6;x<LEND;x+=24){const c=new THREE.CatmullRomCurve3([new THREE.Vector3(x,11.5,-ZW),new THREE.Vector3(x+3,9.5,0),new THREE.Vector3(x+6,11.5,ZW)]);add(new THREE.TubeGeometry(c,18,.06,5),mMetal,0,0,0,true,false)}
 // exterior: suelo, ruinas lejanas, torres
-add(new THREE.PlaneGeometry(800,800).rotateX(-Math.PI/2),M(CF.ground),100,-.6,0,false,true);
+{const gm=M(CF.ground);for(const sd of [-1,1])add(new THREE.PlaneGeometry(LEND+900,400).rotateX(-Math.PI/2),gm,LEND/2,-.6,sd*(ZW+200),false,true)}
 const archFar=new THREE.ExtrudeGeometry(archShape(14,26,14,2.2),{depth:3,bevelEnabled:false});const mFar=M(CF.far);
-for(const side of [-1,1])for(let row=0;row<2;row++){const z=side*(34+row*30);for(let x=-40+row*7;x<260;x+=14)if(rnd()<.85)add(archFar,mFar,x,-1+row*6,z,false,false)}
-for(const side of [-1,1])for(let x=-60;x<280;x+=22+rnd()*26){const z=side*(95+rnd()*40),h=30+rnd()*45;add(new THREE.BoxGeometry(4,h,4),mFar,x,h/2-1,z,false,false);add(new THREE.BoxGeometry(5,2,5),mFar,x,h,z,false,false);halo(0xff3a22,3,.6,null,x,h+1.6,z)}
+for(const side of [-1,1])for(let row=0;row<2;row++){const z=side*(34+row*30);for(let x=-40+row*7;x<LEND+56;x+=14)if(rnd()<.85)add(archFar,mFar,x,-1+row*6,z,false,false)}
+for(const side of [-1,1])for(let x=-60;x<LEND+76;x+=22+rnd()*26){const z=side*(95+rnd()*40),h=30+rnd()*45;add(new THREE.BoxGeometry(4,h,4),mFar,x,h/2-1,z,false,false);add(new THREE.BoxGeometry(5,2,5),mFar,x,h,z,false,false);halo(0xff3a22,3,.6,null,x,h+1.6,z)}
 // pilares de luz en el cielo
 const pilMat=new THREE.MeshBasicMaterial({map:pillarTex,color:CF.pil,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});
 for(const [x,z,w] of [[70,-170,10],[150,-190,14],[230,-160,8],[20,180,9],[130,200,12]]){for(const r of [0,Math.PI/2]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,300),pilMat);m.position.set(x,140,z);m.rotation.y=r;scene.add(m)}}
@@ -163,10 +193,10 @@ add(new THREE.CylinderGeometry(2.6,4.6,15,10),st,0,7.5,0,false,true,g);add(new T
 add(new THREE.SphereGeometry(1.9,14,12),M(0x1d140d),0,16,1.25,false,false,g);for(const s of [-1,1])add(new THREE.SphereGeometry(.26,10,8),E(0xffc860,6),s*.7,16.3,2.95,false,false,g);
 add(new THREE.BoxGeometry(3.6,1.4,2),st,0,10.5,2.4,false,false,g);add(new THREE.ConeGeometry(.5,1.6,6),E(0xffd27a,4),0,12,3,false,false,g);halo(0xffcf7a,9,.75,g,0,12,3.2);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(4.4,.35,6,24,Math.PI*1.4),st);ring.position.set(0,16.5,-1.2);ring.rotation.z=-.2;g.add(ring);scene.add(g)}
-statue(82,-26,0);statue(168,26,Math.PI);
+statue(LEND*.4,-26,0);statue(LEND*.82,26,Math.PI);
 // haces de luz entre los arcos
 const shaftMat=new THREE.MeshBasicMaterial({map:shaftTex,transparent:true,opacity:.24,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});
-for(let x=-2;x<204;x+=12){const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,24),shaftMat);m.position.set(x+4,6,-ZW+3.5);m.rotation.x=-.6;m.rotation.y=.3;scene.add(m)}
+for(let x=-2;x<LEND;x+=12){const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,24),shaftMat);m.position.set(x+4,6,-ZW+3.5);m.rotation.x=-.6;m.rotation.y=.3;scene.add(m)}
 // cielo
 const skyTex=canvasTex(8,256,(g,w,h)=>{const a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,CF.sky[0]);a.addColorStop(.55,CF.sky[1]);a.addColorStop(1,CF.sky[2]);g.fillStyle=a;g.fillRect(0,0,w,h)});
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(400,24,12),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));scene.add(skyDome);
@@ -190,7 +220,7 @@ if(t0<maxT){if(any)return t0;best=t0}}return best}
 const groundAt=(x,z,top)=>{const r=rayHit({x,y:top,z},{x:0,y:-1,z:0},top+5,cols);return r<0?null:top-r};
 // faroles rojos enjaulados a lo largo de los muros
 const lampSpr=[];
-for(let x=6;x<204;x+=12)for(const s of [1,-1]){const z=s*7.75;const gy=groundAt(x,z,8);if(gy===null||gy<-.1)continue;const b={x0:x-.25,y0:gy,z0:z-.25,x1:x+.25,y1:gy+1.3,z1:z+.25};if(cols.some(c=>ov(b,c)&&c.y1>gy+.05&&c.y1-c.y0<13))continue;
+for(let x=6;x<LEND;x+=12)for(const s of [1,-1]){const z=s*7.75;const gy=groundAt(x,z,8);if(gy===null||gy<-.1)continue;const b={x0:x-.25,y0:gy,z0:z-.25,x1:x+.25,y1:gy+1.3,z1:z+.25};if(cols.some(c=>ov(b,c)&&c.y1>gy+.05&&c.y1-c.y0<13))continue;
 cols.push(b);add(new THREE.BoxGeometry(.5,1,.5),mDark,x,gy+.5,z);add(new THREE.BoxGeometry(.32,.32,.32),mRedL,x,gy+1.18,z,false,false);add(new THREE.BoxGeometry(.4,.06,.4),mMetal,x,gy+1.36,z,false,false);
 for(const [ox,oz] of [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])add(new THREE.BoxGeometry(.03,.34,.03),mMetal,x+ox,gy+1.18,z+oz,false,false);lampSpr.push(halo(0xff4028,1.4,.55,null,x,gy+1.2,z))}
 // santuarios de control (se encienden al pasar)
@@ -198,7 +228,7 @@ const shrineMat=()=>new THREE.MeshStandardMaterial({color:0x000,emissive:0xffb84
 function shrine(x,z,rotY){const g=new THREE.Group();g.position.set(x,groundAt(x,z,8)||0,z);g.rotation.y=rotY;add(new THREE.BoxGeometry(.9,1.9,.5),mConc,0,.95,0,true,true,g);add(new THREE.ConeGeometry(.64,.5,4).rotateY(Math.PI/4),mConc,0,2.15,0,true,false,g);
 const face=new THREE.Mesh(new THREE.PlaneGeometry(.6,1.2),shrineMat());face.position.set(0,1.1,.26);g.add(face);const h=halo(0xffb84a,2.2,0,g,0,1.2,.5);scene.add(g);return {g,face,h,on:0}}
 const shrines=cps.map((c,i)=>i?shrine(c.x+1.4,7.2,Math.PI):null);
-const lvShrine=shrine(lever.x,lever.z,0);lvShrine.face.material.emissive.setHex(0xff5030);lvShrine.face.material.emissiveIntensity=1.2;
+for(const lv of levers){lv.shrine=shrine(lv.x,lv.z,lv.z<0?0:Math.PI);lv.shrine.face.material.emissive.setHex(0xff5030);lv.shrine.face.material.emissiveIntensity=1.2}
 
 /* ---------- Cajas, compuertas, placa, perrera, salida ---------- */
 const crateGeo=new THREE.BoxGeometry(CS,CS,CS),crateMat=M(0xffffff,{map:crateTex,roughness:.85});let crateMeshes=[];
@@ -207,21 +237,19 @@ const gateMat=M(0xffffff,{map:gateTex,roughness:.7,metalness:.3});
 gates.forEach(g=>{g.mesh=add(new THREE.BoxGeometry(.6,6,ZW*2),gateMat,g.x+.3,3,0);add(new THREE.BoxGeometry(1.4,.7,ZW*2),mMetal,g.x+.3,11.6,0,true,false);
 g.lamp=add(new THREE.SphereGeometry(.16,10,8),E(0xc0412f,4),g.x-.2,6.6,0,false,false)});
 const gateBox=g=>({x0:g.x,y0:g.open*5.4,z0:-ZW,x1:g.x+.6,y1:6+g.open*5.4,z1:ZW});
-const plateMesh=add(new THREE.BoxGeometry(plate.s,.12,plate.s),new THREE.MeshStandardMaterial({color:0x3c3127,emissive:0xffb84a,emissiveIntensity:0}),plate.x,.06,plate.z,false,true);
-{const d=diamondMesh(.8,.12,mGold);d.rotation.x=-Math.PI/2;d.position.set(plate.x,.13,plate.z);scene.add(d)}
-// perrera
-const kennel=new THREE.Group();scene.add(kennel);
-{const W=KEN.x1-KEN.x0,D=KEN.z1-KEN.z0,H=2.3;kennel.position.set(KEN.x0,0,KEN.z0);
-add(new THREE.BoxGeometry(W+.3,.2,D+.3),mMetal,W/2,H,D/2,true,false,kennel);add(new THREE.PlaneGeometry(W*.6,D*.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff3a22,transparent:true,opacity:.6,blending:THREE.AdditiveBlending}),W/2,H+.11,D/2,false,false,kennel);
-for(let i=0;i<=14;i++)add(new THREE.CylinderGeometry(.035,.035,H),mMetal,i*W/14,H/2,.05,true,false,kennel);
-for(let i=0;i<=8;i++){add(new THREE.CylinderGeometry(.035,.035,H),mMetal,0,H/2,i*D/8,true,false,kennel);add(new THREE.CylinderGeometry(.035,.035,H),mMetal,W,H/2,i*D/8,true,false,kennel)}
-for(const [x,z] of [[.4,.6],[W-.4,.6]]){add(new THREE.BoxGeometry(.3,.3,.3),mRedL,x,.15,z,false,false,kennel);halo(0xff3a22,1.4,.6,kennel,x,.2,z)}}
-const kDoor=new THREE.Group();kDoor.position.set(KEN.x0,0,KEN.z1);scene.add(kDoor);
-for(let i=0;i<=14;i++)add(new THREE.CylinderGeometry(.035,.035,2.3),mMetal,i*(KEN.x1-KEN.x0)/14,1.15,0,true,false,kDoor);
-add(new THREE.BoxGeometry(KEN.x1-KEN.x0,.08,.08),mMetal,(KEN.x1-KEN.x0)/2,.15,0,true,false,kDoor);
+for(const pl of plates){pl.mesh=add(new THREE.BoxGeometry(pl.s,.12,pl.s),new THREE.MeshStandardMaterial({color:0x3c3127,emissive:0xffb84a,emissiveIntensity:0}),pl.x,.06,pl.z,false,true);const d=diamondMesh(.8,.12,mGold);d.rotation.x=-Math.PI/2;d.position.set(pl.x,.13,pl.z);scene.add(d)}
+// perreras
+for(const k of kennels){const W=k.x1-k.x0,D=k.z1-k.z0,H=2.3,out=k.s>0?.05:D-.05,lz=k.s>0?.6:D-.6;const kg=new THREE.Group();kg.position.set(k.x0,0,k.z0);scene.add(kg);
+add(new THREE.BoxGeometry(W+.3,.2,D+.3),mMetal,W/2,H,D/2,true,false,kg);add(new THREE.PlaneGeometry(W*.6,D*.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff3a22,transparent:true,opacity:.6,blending:THREE.AdditiveBlending}),W/2,H+.11,D/2,false,false,kg);
+for(let i=0;i<=14;i++)add(new THREE.CylinderGeometry(.035,.035,H),mMetal,i*W/14,H/2,out,true,false,kg);
+for(let i=0;i<=8;i++){add(new THREE.CylinderGeometry(.035,.035,H),mMetal,0,H/2,i*D/8,true,false,kg);add(new THREE.CylinderGeometry(.035,.035,H),mMetal,W,H/2,i*D/8,true,false,kg)}
+for(const x of [.4,W-.4]){add(new THREE.BoxGeometry(.3,.3,.3),mRedL,x,.15,lz,false,false,kg);halo(0xff3a22,1.4,.6,kg,x,.2,lz)}
+k.doorMesh=new THREE.Group();k.doorMesh.position.set(k.x0,0,k.zi);scene.add(k.doorMesh);
+for(let i=0;i<=14;i++)add(new THREE.CylinderGeometry(.035,.035,2.3),mMetal,i*W/14,1.15,0,true,false,k.doorMesh);
+add(new THREE.BoxGeometry(W,.08,.08),mMetal,W/2,.15,0,true,false,k.doorMesh)}
 
 // salida: portal rúnico dorado (campañas 1-7) o la caja del tesoro (campaña 8)
-function buildChest(){const X=201.4,g=new THREE.Group();g.position.set(X,0,0);scene.add(g);
+function buildChest(){const X=EXB+9.4,g=new THREE.Group();g.position.set(X,0,0);scene.add(g);
 const mWood=M(0x5a3418,{roughness:.8}),mWood2=M(0x3e2410,{roughness:.85}),mCoin=new THREE.MeshStandardMaterial({color:0xffc83a,roughness:.3,metalness:.85,emissive:0x8a5a08,emissiveIntensity:.6});
 add(new THREE.BoxGeometry(2.8,.3,2.3),mConc,0,.15,0,true,true,g);add(new THREE.BoxGeometry(2.3,.12,1.9),mGold,0,.36,0,false,true,g);
 add(new THREE.BoxGeometry(1.6,.85,1.15),mWood,0,.845,0,true,true,g);
@@ -238,14 +266,14 @@ const glow=halo(0xffd060,5,0,null,X,1.7,0);glow.material.fog=false;halo(0xffd090
 B(X-.85,0,-.62,X+.85,1.3,.62,null);
 const N=90,coins=new THREE.InstancedMesh(new THREE.CylinderGeometry(.11,.11,.028,10),mCoin,N);coins.frustumCulled=false;const z0=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<N;i++)coins.setMatrixAt(i,z0);scene.add(coins);
 return {X,g,lid,glow,coins,N,burst:false,c:Array.from({length:N},()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,r:0,w:0,t:0}))}}
-add(new THREE.BoxGeometry(1.2,9,7),mDark,203.6,4.5,0);
+add(new THREE.BoxGeometry(1.2,9,7),mDark,EXB+11.6,4.5,0);
 const chest=CAMP===8?buildChest():null;
-if(!chest){{const s=new THREE.Shape();s.moveTo(-2,0);s.lineTo(2,0);s.lineTo(2,4.6);s.lineTo(0,6.8);s.lineTo(-2,4.6);s.closePath();const p=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:0xf2c878,fog:false}));p.rotation.y=-Math.PI/2;p.position.set(202.95,0,0);scene.add(p);
+if(!chest){{const s=new THREE.Shape();s.moveTo(-2,0);s.lineTo(2,0);s.lineTo(2,4.6);s.lineTo(0,6.8);s.lineTo(-2,4.6);s.closePath();const p=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:0xf2c878,fog:false}));p.rotation.y=-Math.PI/2;p.position.set(EXB+10.95,0,0);scene.add(p);
 const fr=new THREE.Shape();fr.moveTo(-2.5,0);fr.lineTo(2.5,0);fr.lineTo(2.5,4.9);fr.lineTo(0,7.5);fr.lineTo(-2.5,4.9);fr.closePath();const h=new THREE.Path();h.moveTo(-2,0);h.lineTo(-2,4.6);h.lineTo(0,6.8);h.lineTo(2,4.6);h.lineTo(2,0);h.closePath();fr.holes.push(h);
-const f=new THREE.Mesh(new THREE.ShapeGeometry(fr),mGold);f.rotation.y=-Math.PI/2;f.position.set(202.9,0,0);scene.add(f);
-const d=diamondMesh(.9,.18,new THREE.MeshBasicMaterial({color:0xc8862a,fog:false}));d.rotation.y=-Math.PI/2;d.position.set(202.9,3.6,0);scene.add(d)}
+const f=new THREE.Mesh(new THREE.ShapeGeometry(fr),mGold);f.rotation.y=-Math.PI/2;f.position.set(EXB+10.9,0,0);scene.add(f);
+const d=diamondMesh(.9,.18,new THREE.MeshBasicMaterial({color:0xc8862a,fog:false}));d.rotation.y=-Math.PI/2;d.position.set(EXB+10.9,3.6,0);scene.add(d)}
 
-halo(0xffd090,9,.4,null,202.5,3.4,0).material.fog=false;}
+halo(0xffd090,9,.4,null,EXB+10.5,3.4,0).material.fog=false;}
 
 /* ---------- Guardián de la Ceniza ---------- */
 const mCloak=M(0x55803d,{roughness:.85,side:THREE.DoubleSide}),mCloakD=M(0x35562a,{roughness:.9,side:THREE.DoubleSide}),mTrim=M(0xd09a3c,{roughness:.5,metalness:.4,emissive:0x6a4512,emissiveIntensity:.5}),mScarf=M(0xe0aa3e,{roughness:.8,side:THREE.DoubleSide}),mVoid=M(0x120c08,{roughness:1}),mLeg=M(0x231a14);
@@ -318,10 +346,7 @@ const spot=halo(0xff3a22,1,.55);
 const laser=new THREE.Group();add(new THREE.CylinderGeometry(.05,.05,1,8).translate(0,-.5,0),new THREE.MeshBasicMaterial({color:0xfff0e0,fog:false}),0,0,0,false,false,laser);
 add(new THREE.CylinderGeometry(.16,.16,1,10,1,true).translate(0,-.5,0),new THREE.MeshBasicMaterial({color:0xff3018,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),0,0,0,false,false,laser);laser.visible=false;scene.add(laser);
 return {g,rot,beam,bm,spot,laser}}
-const drones=[
-{bx:69,bz:-1,ax:5,az:4.5,sp:.3,ph:0,type:'saucer'},{bx:86,bz:2,ax:6,az:4,sp:.27,ph:2,type:'ex7'},
-{bx:155,bz:-2.5,ax:5,az:3.5,sp:.33,ph:1,type:'ex7'},{bx:174,bz:0,ax:5,az:5,sp:.3,ph:3,type:'saucer'},{bx:196,bz:1,ax:4,az:5,sp:.36,ph:.6,type:'ex7'}];
-XDRONE.forEach(([x,z,type],i)=>drones.push({bx:x,bz:z,ax:4.5,az:3.5,sp:.3+i*.015,ph:i*1.3,type}));
+const drones=droneDefs;
 drones.forEach(d=>{d.p=new THREE.Vector3(d.bx,7.4,d.bz);d.dir=new THREE.Vector3(0,-1,0);d.lit=0;d.on=true;d.len=7;d.mode='patrol';d.mt=0;d.m=makeDrone(d.type)});
 const spots=[0,1].map(()=>{const s=new THREE.SpotLight(0xff3a26,140,22,BA,.35,1.1);s.castShadow=false;s.shadow.mapSize.set(512,512);s.shadow.bias=-.002;scene.add(s,s.target);return s});
 const reticle=new THREE.Sprite(new THREE.SpriteMaterial({map:reticleTex,transparent:true,depthTest:false,blending:THREE.AdditiveBlending}));reticle.visible=false;scene.add(reticle);
@@ -336,7 +361,7 @@ const objMark=new THREE.Sprite(new THREE.SpriteMaterial({map:objTex,transparent:
 
 /* ================= ESTADO Y FÍSICA ================= */
 const P={gy:0,x:2,y:0,z:0,hw:.3,h:1.5,vx:0,vy:0,vz:0,on:false,yaw:0,yawT:0,t:0,climb:null,coy:0,buf:0,inv:0,grab:null,push:0,step:0,ground:null};
-const hounds=[{sx:25.2,sz:-7},{sx:27.2,sz:-6.6},{sx:26.2,sz:-7.7},{sx:24.7,sz:-6.1}].slice(0,HN).map(h=>Object.assign(h,{x:h.sx,y:0,z:h.sz,hw:.42,h:.95,vx:0,vy:0,vz:0,on:true,state:'sleep',yaw:Math.PI/2,lunge:0,lcd:0,bk:0,barkT:0,ot:0,blocked:0,run:0,alert:0}));
+const hounds=[];for(const k of kennels){k.hounds=[[1.2,-7],[3.2,-6.6],[2.2,-7.7],[.7,-6.1]].slice(0,HN).map(([dx,dz])=>{const h={k,sx:k.x0+dx,sz:dz*k.s};Object.assign(h,{x:h.sx,y:0,z:h.sz,hw:.42,h:.95,vx:0,vy:0,vz:0,on:true,state:'sleep',yaw:Math.PI/2,lunge:0,lcd:0,bk:0,barkT:0,ot:0,blocked:0,run:0,alert:0});h.yaw=k.s*Math.PI/2;return h});hounds.push(...k.hounds)}
 hounds.forEach(h=>h.m=makeHound());
 
 /* ---------- Murciélagos robot ---------- */
@@ -357,12 +382,12 @@ add(new THREE.BoxGeometry(.025,.02,.46),mBat2,.1,.005,sd*.22,false,false,tip);ad
 wings.push({root,tip,sd})}
 const hal=halo(0xff3020,.5,.0,hd,.08,.02,0);g.scale.setScalar(1.3);scene.add(g);return {g,b,hd,wings,hal,ph:rnd()*6}}
 const mBatEye=E(0xff2a1a,5);
-const roosts=[[62,-3,59],[62,3,59],[110,-4,104],[110,0,104],[110,4,104],[174,0,169]].concat(XROOST);
+const roosts=roostDefs;
 const bats=roosts.map(([x,z,trig])=>{const b={rx:x,ry:12.45,rz:z,trig,x,y:12.45,z,vx:0,vy:0,vz:0,state:'roost',t:0,cd:0,dur:0,ang:0,dir:rnd()<.5?1:-1,tg:null,yaw:0,flap:0};b.m=makeBat();return b});
 const flashFx=(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));m.visible=false;scene.add(m);
 const r=new THREE.Mesh(new THREE.RingGeometry(.9,1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc860,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));r.visible=false;scene.add(r);return {m,r,t:0}})();
 // fragmentos de memoria
-const shardPos=[[6,1.3,-6],[10.4,1.9,-6],[35,1.1,6.5],[52,3.3,-7],[79,3.7,-3.5],[91,1.1,7.4],[118,4.6,-7],[133,1.1,-7],[159,3.7,2.7],[183.4,1,-1.1]];
+// fragmentos: los coloca cada sala
 const mShard=new THREE.MeshStandardMaterial({color:0x221505,emissive:0xffc24a,emissiveIntensity:2.6,metalness:.6,roughness:.3});
 const shards=shardPos.map(([x,y,z])=>{const g=new THREE.Group();g.position.set(x,y,z);add(new THREE.OctahedronGeometry(.2,0),mShard,0,0,0,false,false,g).scale.set(.8,1.3,.8);halo(0xffc24a,1.3,.55,g);scene.add(g);return {g,x,y,z,got:false}});
 let hpKey=-1,HP=3,regenT=0,hurtT=0,flashCd=0,shardN=0;
@@ -372,7 +397,7 @@ const cam={distT:8.5,distC:8.5,fx:2,fy:1.3,fz:0,fov:55,yaw:0,pitch:.34,dist:8.5,
 let state='title',T=0,sus=0,caughtT=0,fade=1,cp=0,snap=null,deaths=0,runT=0,endT=0,shake=0,released=false,door=0,lock=null,flashT=0;
 
 const WP=[[],[],[],[],[]];let wpi=0,STAT=null;
-function world(ex){if(!STAT)STAT=cols.slice();const a=WP[wpi=(wpi+1)%WP.length];a.length=0;for(let i=0;i<STAT.length;i++)a.push(STAT[i]);a.push(mover.box);
+function world(ex){if(!STAT)STAT=cols.slice();const a=WP[wpi=(wpi+1)%WP.length];a.length=0;for(let i=0;i<STAT.length;i++)a.push(STAT[i]);for(const m of movers)a.push(m.box);
 for(const g of gates){const b=g.box||(g.box={x0:0,y0:0,z0:-ZW,x1:0,y1:0,z1:ZW});b.x0=g.x;b.x1=g.x+.6;b.y0=g.open*5.4;b.y1=6+g.open*5.4;a.push(b)}
 for(const c of crates)if(c!==ex){const b=c.box||(c.box={crate:c});b.x0=c.x-c.hw;b.x1=c.x+c.hw;b.y0=c.y;b.y1=c.y+c.h;b.z0=c.z-c.hw;b.z1=c.z+c.hw;a.push(b)}return a}
 function moveE(e,ax,d,L){if(!d)return null;const hw=e.hw,h=e.h,ax0=e.x-hw,ax1=e.x+hw,ay0=e.y,ay1=e.y+h,az0=e.z-hw,az1=e.z+hw;e[ax]+=d;let hit=null;
@@ -381,22 +406,22 @@ if(!(e.x-hw<s.x1&&e.x+hw>s.x0&&e.y<s.y1&&e.y+h>s.y0&&e.z-hw<s.z1&&e.z+hw>s.z0))c
 if(ax==='x')e.x=d>0?s.x0-e.hw:s.x1+e.hw;else if(ax==='z')e.z=d>0?s.z0-e.hw:s.z1+e.hw;else e.y=d>0?s.y0-e.h:s.y1}return hit}
 function freeAt(e,x,y,z,L){const hw=e.hw,x0=x-hw,x1=x+hw,y1=y+e.h,z0=z-hw,z1=z+hw;for(let i=0;i<L.length;i++){const s=L[i];if(x0<s.x1&&x1>s.x0&&y<s.y1&&y1>s.y0&&z0<s.z1&&z1>s.z0)return false}return true}
 
-function saveSnap(){snap={cp,crates:crates.map(c=>[c.x,c.y,c.z]),lever:lever.on}}
-function resetHounds(){if(cp<=1){released=false;door=0;hounds.forEach(h=>{h.state='sleep';h.x=h.sx;h.z=h.sz;h.y=0;h.vx=h.vz=h.vy=0;h.yaw=Math.PI/2;h.alert=0})}
-else hounds.forEach((h,i)=>{h.state='chase';h.x=43+i*.6;h.z=-6+i*4;h.y=0;h.vx=h.vz=h.vy=0;h.alert=0})}
+function saveSnap(){snap={cp,crates:crates.map(c=>[c.x,c.y,c.z]),levers:levers.map(l=>l.on)}}
+function resetHounds(){const cx=cps[snap.cp].x;for(const k of kennels){if(cx<k.trig){k.released=false;k.door=0;k.hounds.forEach(h=>{h.state='sleep';h.x=h.sx;h.z=h.sz;h.y=0;h.vx=h.vz=h.vy=0;h.yaw=k.s*Math.PI/2;h.alert=0})}
+else k.hounds.forEach((h,i)=>{h.state='chase';h.x=k.esc-3+i*.6;h.z=-6+i*4;h.y=0;h.vx=h.vz=h.vy=0;h.alert=0})}}
 function respawn(){HP=3;regenT=0;flashCd=0;hurtT=0;bats.forEach(b=>{b.state='roost';b.cd=0;b.x=b.rx;b.y=b.ry;b.z=b.rz;b.vx=b.vy=b.vz=0});const c=cps[snap.cp];P.x=c.x;P.z=c.z;P.y=0;P.vx=P.vy=P.vz=0;P.climb=null;P.grab=null;P.inv=1.3;P.on=true;P.yaw=P.yawT=0;P.ground=null;
-crates.forEach((c,i)=>{[c.x,c.y,c.z]=snap.crates[i];c.vy=0});lever.on=snap.lever;sus=0;lock=null;drones.forEach(d=>{d.mode='patrol';d.m.laser.visible=false});reticle.visible=false;
+crates.forEach((c,i)=>{[c.x,c.y,c.z]=snap.crates[i];c.vy=0});levers.forEach((l,i)=>l.on=snap.levers[i]);sus=0;lock=null;drones.forEach(d=>{d.mode='patrol';d.m.laser.visible=false});reticle.visible=false;
 resetHounds();updGates(0,true);const zz=zoneAt(P.x);cam.yaw=zz.yaw;cam.pitch=zz.pitch;cam.fx=cam.tx=P.x;cam.fz=cam.tz=P.z;cam.fy=cam.ty=P.y+1.3;P.gy=P.y;cam.manual=0;inF.held=false}
-function restartAll(){shards.forEach(q=>{q.got=false;q.g.visible=true});shardN=0;crates=crate0.map(([x,y,z])=>({x,y,z,hw:CS/2,h:CS,vy:0,on:true}));syncCrateMeshes();lever.on=false;cp=0;shrines.forEach(s=>s&&(s.on=0));saveSnap();deaths=0;runT=0;respawn();P.inv=0;fade=1;state='play';$('end').style.display='none';$('menu').style.display='none';$('camp').style.display='none';mapOpen=false;toastMsg('CAMPAÑA '+CAMP+' · '+CF.n.toUpperCase(),2.6)}
+function restartAll(){shards.forEach(q=>{q.got=false;q.g.visible=true});shardN=0;crates=crate0.map(([x,y,z])=>({x,y,z,hw:CS/2,h:CS,vy:0,on:true}));syncCrateMeshes();levers.forEach(l=>l.on=false);cp=0;shrines.forEach(s=>s&&(s.on=0));saveSnap();deaths=0;runT=0;respawn();P.inv=0;fade=1;state='play';$('end').style.display='none';$('menu').style.display='none';$('camp').style.display='none';mapOpen=false;toastMsg('CAMPAÑA '+CAMP+' · '+CF.n.toUpperCase(),2.6)}
 
 function updGates(dt,now){
-const onPlate=e=>Math.abs(e.x-plate.x)<plate.s/2+e.hw-.3&&Math.abs(e.z-plate.z)<plate.s/2+e.hw-.3&&Math.abs(e.y)<.05;
-plate.down=crates.some(onPlate)||(P.on&&onPlate(P));
-for(const g of gates){const tgt=g.kind==='plate'?(plate.down?1:0):(lever.on?1:0);if(now){g.open=tgt;continue}
+for(const pl of plates){const onPlate=e=>Math.abs(e.x-pl.x)<pl.s/2+e.hw-.3&&Math.abs(e.z-pl.z)<pl.s/2+e.hw-.3&&Math.abs(e.y)<.05;pl.down=crates.some(onPlate)||(P.on&&onPlate(P))}
+for(const g of gates){const tgt=g.kind==='plate'?(plates[g.ref].down?1:0):(levers[g.ref].on?1:0);if(now){g.open=tgt;continue}
 let n=g.open+Math.sign(tgt-g.open)*Math.min(Math.abs(tgt-g.open),dt*(tgt>g.open?1.4:2.2));
 if(n<g.open&&ov(gateBox({x:g.x,open:n}),boxOf(P)))n=g.open;g.open=n}}
-function updMover(dt){const nz=Math.sin(T*MOVS)*MOVA;mover.dz=nz-mover.z;mover.z=nz;Object.assign(mover.box,{z0:nz-mover.hz,z1:nz+mover.hz});
-if(P.on&&P.ground===mover.box&&!P.climb){moveE(P,'z',mover.dz,cols)}}
+function updMover(dt){for(const m of movers){const o=Math.sin(T*m.spd+m.ph)*m.amp,d=o-m.off;m.off=o;const b=m.box;
+if(m.ax==='x'){b.x0=m.x+o-m.w/2;b.x1=m.x+o+m.w/2}else{b.z0=m.z+o-m.d/2;b.z1=m.z+o+m.d/2}
+if(P.on&&P.ground===b&&!P.climb)moveE(P,m.ax,d,cols)}}
 
 // El marco de entrada se congela mientras sostienes la dirección: si la cámara gira sola, tu personaje no cambia de rumbo.
 const inF={yaw:0,held:false};
@@ -449,13 +474,13 @@ const s=moveE(c,'y',c.vy*dt,L);if(s){if(c.vy<0){c.on=true;if(!was&&c.vy<-8){sfx(
 if(c.y<-8){const i=crates.indexOf(c);[c.x,c.y,c.z]=crate0[i];c.vy=0}}}
 
 function updHounds(dt){
-if(!released&&state==='play'&&P.x>KEN.trig){released=true;hounds.forEach((h,i)=>{h.state='wake';h.ot=-i*.2;h.alert=1.4});sfx('growl');toastMsg('¡CORRE!',1.6);buzz([40,30,40])}
-if(released)door=Math.min(1,door+dt*2.5);
+for(const k of kennels){if(!k.released&&state==='play'&&P.x>k.trig){k.released=true;k.hounds.forEach((h,i)=>{h.state='wake';h.ot=-i*.2;h.alert=1.4});sfx('growl');toastMsg('¡CORRE!',1.6);buzz([40,30,40])}
+if(k.released)k.door=Math.min(1,k.door+dt*2.5)}
 const L=world(null);
 for(const h of hounds){h.alert=Math.max(0,h.alert-dt);
 if(h.state==='sleep')continue;
 if(h.state==='wake'){h.ot+=dt;if(h.ot>.3){h.state='out';h.ot=0}continue}
-if(h.state==='out'){h.ot+=dt;h.z+=dt*6;h.yaw=Math.PI/2;h.run=1;if(h.z>-3.8)h.state='chase';continue}
+if(h.state==='out'){const k=h.k;h.ot+=dt;h.z+=dt*6*k.s;h.yaw=k.s*Math.PI/2;h.run=1;if((h.z-k.zi)*k.s>1.2)h.state='chase';continue}
 const dxp=P.x-h.x,dzp=P.z-h.z,dist=Math.hypot(dxp,dzp);
 h.lunge=Math.max(0,h.lunge-dt);h.lcd-=dt;
 const spd=h.lunge>0?HS*1.25:HS,want=dist>.5?1:0;
@@ -466,7 +491,7 @@ h.blocked=bl>0&&Math.hypot(h.vx,h.vz)<2;
 if(Math.hypot(h.vx,h.vz)>.5)h.yaw=Math.atan2(h.vz,h.vx);
 if(h.on&&dist<3.2&&Math.abs(P.y-h.y)<.6&&h.lcd<=0){h.vy=6.5;h.on=false;h.lunge=.4;h.lcd=1.1;sfx('bark');if(GP.active)rumble(160,.2,.7);h.barkT=.25;h.alert=.6}
 h.vy=Math.max(h.vy-30*dt,-30);h.on=false;const sy=moveE(h,'y',h.vy*dt,L);if(sy){if(h.vy<0)h.on=true;h.vy=0}
-if(h.y<-6){h.x=43;h.z=0;h.y=0;h.vy=0}
+if(h.y<-6){h.x=h.k.esc-3;h.z=0;h.y=0;h.vy=0}
 h.run=Math.min(1,Math.hypot(h.vx,h.vz)/9.2);h.bk-=dt;h.barkT=Math.max(0,h.barkT-dt);
 if(dist<22&&h.bk<=0){h.bk=(h.blocked?.5:.9)+Math.random()*.6;h.barkT=.2;sfx('bark')}
 if(state==='play'&&P.inv<=0&&!P.climb&&dist<.95&&P.y-h.y<.9&&h.y-P.y<.9)caught('hound')}}
@@ -494,7 +519,7 @@ shake=.4;sfx('hurt');buzz([40,30,70]);if(HP<=0){P.inv=0;caught('bat')}else toast
 function tryFlash(){if(flashCd>0||state!=='play'||P.climb)return;flashCd=FCD;flashFx.t=.6;sfx('flash');buzz(30);let n=0;
 for(const b of bats){if(b.state==='roost'||b.state==='retreat'||b.state==='stun')continue;const d=Math.hypot(b.x-P.x,b.y-(P.y+1),b.z-P.z);if(d<6){b.state='stun';b.t=0;const k=Math.hypot(b.x-P.x,b.z-P.z)||1;b.vx=(b.x-P.x)/k*4;b.vz=(b.z-P.z)/k*4;b.vy=2.5;n++}}
 if(n)sfx('zap')}
-const batGround=(x,z)=>x>=100&&x<=120?3.6:(x>=179&&x<=191?-8:0);
+const BGC=new Map();const batGround=(x,z)=>{const k=Math.round(x*2)*4096+Math.round(z*2);let v=BGC.get(k);if(v===undefined){const g=groundAt(x,z,11);v=g===null?-8:g;if(BGC.size>30000)BGC.clear();BGC.set(k,v)}return v};
 function updBats(dt){for(const b of bats){b.t+=dt;b.cd=Math.max(0,b.cd-dt);const tx=P.x,ty=P.y+.85,tz=P.z,dh=Math.hypot(tx-b.x,tz-b.z);
 const steer=(x,y,z,sp,k)=>{const dx=x-b.x,dy=y-b.y,dz=z-b.z,l=Math.hypot(dx,dy,dz)||1;b.vx+=(dx/l*sp-b.vx)*Math.min(1,dt*k);b.vy+=(dy/l*sp-b.vy)*Math.min(1,dt*k);b.vz+=(dz/l*sp-b.vz)*Math.min(1,dt*k)};
 const active=b.state!=='roost'&&b.state!=='retreat'&&b.state!=='stun';
@@ -575,7 +600,7 @@ case 'shard':{[784,988,1175,1568].forEach((f,i)=>osc('sine',f,f,1.6,.05,{wet:.85
 case 'beat':{osc('sine',62,34,.18,.32,{wet:.1});return osc('sine',58,32,.2,.24,{wet:.1,delay:.2})}
 }}catch(e){}}
 function audioTick(dt){if(!AC||!amb)return;const t=AC.currentTime;
-let ch=0;if(released&&state==='play')for(const h of hounds){if(h.state==='chase'&&!h.blocked){const d=Math.hypot(P.x-h.x,P.z-h.z);ch=Math.max(ch,1-d/16)}}
+let ch=0;if(state==='play')for(const h of hounds){if(h.state==='chase'&&!h.blocked){const d=Math.hypot(P.x-h.x,P.z-h.z);ch=Math.max(ch,1-d/16)}}
 const target=state==='play'?Math.max(sus,lock?1:0,ch):state==='caught'?.6:0;tension+=(target-tension)*Math.min(1,dt*(target>tension?4:.8));
 amb.tG.gain.setTargetAtTime(tension*.05,t,.15);amb.dF.frequency.setTargetAtTime(200+tension*700,t,.3);amb.dG.gain.setTargetAtTime(paused?.02:.055+tension*.03,t,.4);
 amb.cG.gain.setTargetAtTime(paused?0:(1-tension)*(.012+.008*Math.sin(T*.11)),t,1.5);master.gain.setTargetAtTime(paused?.35:.85,t,.2);
@@ -642,7 +667,7 @@ function toastMsg(t,s){$('toast').textContent=t;toastT=s}
 function update(dt){T+=dt;updMover(dt);
 if(state==='play'){runT+=dt;P.inv=Math.max(0,P.inv-dt);for(let i=0;i<2;i++){updPlayer(dt/2);updCrates(dt/2)}
 if(P.on&&Math.hypot(P.vx,P.vz)>5.5&&Math.random()<dt*7)dust(P.x,P.y,P.z,1);
-if(K.aP&&P.on&&!lever.on&&Math.hypot(P.x-lever.x,P.z-lever.z)<1.8){lever.on=true;sfx('click');buzz(25);toastMsg('SANTUARIO ACTIVADO',2)}
+const lvNear=K.aP&&P.on?levers.find(l=>!l.on&&Math.hypot(P.x-l.x,P.z-l.z)<1.8):null;if(lvNear){lvNear.on=true;sfx('click');buzz(25);toastMsg('SANTUARIO ACTIVADO',2)}
 else if(K.aP&&!P.grab&&!crates.some(c=>Math.abs(c.y-P.y)<.3&&Math.max(Math.abs(c.x-P.x)-c.hw,Math.abs(c.z-P.z)-c.hw)<.55))tryFlash();
 updGates(dt);for(let i=cp+1;i<cps.length;i++)if(P.x>cps[i].x+.5){cp=i;saveSnap();if(shrines[i])shrines[i].on=.001;toastMsg('PUNTO DE CONTROL',1.6);sfx('cp')}
 if(P.x>EXIT){state='end';endT=0}}
@@ -664,39 +689,21 @@ const lerpA=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d
 // Director de cámara: cada zona tiene un encuadre que muestra tu objetivo y el peligro. Si mueves la cámara, respeta tu ángulo unos segundos.
 let MARK=true;try{MARK=localStorage.getItem('ceniza-mark')!=='0'}catch(e){}
 let CAMG=true;try{CAMG=localStorage.getItem('ceniza-camg')!=='0'}catch(e){}
-const zones=[
-{x0:-9,x1:21,yaw:0,pitch:.34,dist:8.5,poi:()=>({x:20,y:0,z:P.z}),b:.12},
-{x0:21,x1:30,yaw:-.35,pitch:.34,dist:8.5,poi:()=>({x:26,y:1,z:-6.5}),b:.25},
-{x0:30,x1:46,yaw:-.7,pitch:.46,dist:10.5,poi:()=>({x:47,y:2.4,z:P.z}),b:.2,chase:1},
-{x0:46,x1:58,yaw:-.45,pitch:.5,dist:9.5,poi:()=>({x:60,y:0,z:P.z}),b:.15},
-{x0:58,x1:89,yaw:-.25,pitch:.62,dist:11,poi:nearDrone,b:.18},
-{x0:89,x1:100,yaw:-.3,pitch:.5,dist:9.5,poi:()=>({x:100,y:3.6,z:P.z}),b:.25},
-{x0:100,x1:121,yaw:-.2,pitch:.55,dist:9.5,poi:()=>({x:120,y:3.6,z:crates[2]?crates[2].z:0}),b:.2},
-{x0:121,x1:140.6,yaw:-.95,pitch:.55,dist:10.5,poi:()=>({x:plate.x,y:0,z:plate.z}),b:.32},
-{x0:140.6,x1:165.6,yaw:-.3,pitch:.6,dist:10.5,poi:()=>lever.on?{x:165,y:1,z:0}:{x:lever.x,y:1,z:lever.z},b:.28},
-{x0:165.6,x1:178,yaw:-.25,pitch:.62,dist:11,poi:nearDrone,b:.15},
-{x0:178,x1:192,yaw:-.6,pitch:.5,dist:10,poi:()=>({x:187.5,y:.8,z:mover.z}),b:.32},
-{x0:192,x1:210,yaw:0,pitch:.3,dist:8,poi:()=>({x:203,y:3,z:0}),b:.3}];
+const zoneDef={x0:-1e9,x1:1e9,yaw:0,pitch:.4,dist:9,poi:null,b:0};
 function nearDrone(){let best=null,bd=1e9;for(const d of drones){if(!d.on)continue;const q=Math.hypot(d.p.x-P.x,d.p.z-P.z);if(q<bd){bd=q;best=d}}return best?{x:best.p.x+best.dir.x*best.len,y:0,z:best.p.z+best.dir.z*best.len}:null}
 // la cámara choca con suelos, muros grandes y compuertas; los bloques bajos no la empujan
 let camCols=null;
-const zoneAt=x=>zones.find(z=>x>=z.x0&&x<z.x1)||zones[0];
+const zoneAt=x=>zones.find(z=>x>=z.x0&&x<z.x1)||zoneDef;
 function camDirector(dt){if(!camCols)camCols=cols.filter(b=>b.y1-b.y0>=3||b.y1<=0);const z=zoneAt(P.x);const k=Math.min(1,dt*(CAMG?1.1:.6));
 if(CAMG){cam.yaw=lerpA(cam.yaw,z.yaw,k);cam.pitch+=(z.pitch-cam.pitch)*k;cam.distT=z.dist}
 else{const hs=Math.hypot(P.vx,P.vz);if(hs>2&&!P.grab){const ty=Math.atan2(P.vz,P.vx);let d=ty-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.8)cam.yaw+=d*Math.min(1,dt*.5)}cam.distT=8.5}}
-const objective=()=>{const x=P.x;
-if(x<21)return {x:22.5,y:.6,z:P.z};if(x<30)return null;if(x<46)return {x:47.5,y:3.2,z:Math.max(-6,Math.min(6,P.z))};if(x<58)return {x:59,y:.6,z:P.z};
-if(x<89)return {x:96,y:.8,z:-6};if(x<100)return P.y>1?{x:101,y:4.4,z:P.z}:{x:crates[1].x,y:2.2,z:crates[1].z};
-if(x<121)return crates[2].y>3?{x:crates[2].x,y:crates[2].y+2.3,z:crates[2].z}:{x:121,y:.8,z:P.z};
-if(x<140.6)return plate.down?{x:141,y:1.2,z:0}:(Math.abs(crates[2].x-plate.x)>2||Math.abs(crates[2].z-plate.z)>2?{x:crates[2].x,y:2.2,z:crates[2].z}:{x:plate.x,y:.6,z:plate.z});
-if(x<165.6)return lever.on?{x:166,y:1.2,z:0}:{x:lever.x,y:2.6,z:lever.z};
-if(x<178)return {x:179,y:.8,z:0};if(x<184.2)return {x:182.8,y:.8,z:0};if(x<191)return P.x<186.2?{x:187.5,y:1.6,z:mover.z}:{x:192,y:.8,z:P.z};return chest?{x:201.2,y:1.9,z:0}:{x:202,y:3.2,z:0}};
+const objective=()=>{const o=objs.find(q=>P.x>=q.x0&&P.x<q.x1);if(o)return o.f();const c=cps.find(q=>q.x>P.x+2);return c?{x:c.x,y:.8,z:c.z}:{x:EXIT,y:1,z:0}};
 function sync(dt){
 // foco: jugador + anticipación del movimiento + sesgo hacia el objetivo de la zona; en el aire no sigue cada salto
 let fx,fy,fz;if(state==='title'){fx=2+Math.sin(T*.25)*.8;fy=1.3;fz=0;cam.yaw=-.5+Math.sin(T*.15)*.3}
 else{const baseY=P.on||P.y<P.gy?P.y:P.gy+(P.y-P.gy)*.35;fx=P.x+P.vx*.32;fz=P.z+P.vz*.32;fy=baseY+1.3;
-const z=zoneAt(P.x),pt=CAMG&&cam.manual<=0&&state==='play'?z.poi():null;if(pt){const b=z.b;fx+=(pt.x-fx)*b;fz+=(pt.z-fz)*b;fy+=(Math.min(pt.y+1,fy+2)-fy)*b*.5}}
-if(state==='end'&&chest){fx=200.3;fy=1.5;fz=0;cam.yaw=lerpA(cam.yaw,-.55,Math.min(1,dt*.7));cam.pitch+=(.32-cam.pitch)*Math.min(1,dt*.7)}
+const z=zoneAt(P.x),pt=CAMG&&cam.manual<=0&&state==='play'&&z.poi?z.poi():null;if(pt){const b=z.b;fx+=(pt.x-fx)*b;fz+=(pt.z-fz)*b;fy+=(Math.min(pt.y+1,fy+2)-fy)*b*.5}}
+if(state==='end'&&chest){fx=EXB+8.3;fy=1.5;fz=0;cam.yaw=lerpA(cam.yaw,-.55,Math.min(1,dt*.7));cam.pitch+=(.32-cam.pitch)*Math.min(1,dt*.7)}
 const kk=Math.min(1,dt*(state==='caught'?1.2:5));cam.fx+=(fx-cam.fx)*kk;cam.fz+=(fz-cam.fz)*kk;cam.fy+=(fy-cam.fy)*Math.min(1,dt*3.5);
 cam.tx=cam.fx;cam.ty=cam.fy;cam.tz=cam.fz;
 if(cam.manual>0||state!=='play')cam.distT=cam.dist;
@@ -728,12 +735,12 @@ const wind=1+hs/3+(P.on?0:1.5);ribbons.forEach((segs,i)=>segs.forEach((g,k)=>{g.
 lampL.intensity=8+Math.sin(T*13)*.6+Math.sin(T*7.3)*.5;eyeMat.emissiveIntensity=(Math.sin(T*.7)>.985?.5:7);
 {const r=rayHit({x:P.x,y:P.y+.1,z:P.z},{x:0,y:-1,z:0},20,world(null));blob.visible=r>=0;if(r>=0){blob.position.set(P.x,P.y+.1-r+.02,P.z);const s=Math.max(.3,1-r*.12);blob.scale.set(s,s,s)}}
 crates.forEach((c,i)=>crateMeshes[i]&&crateMeshes[i].position.set(c.x,c.y+CS/2,c.z));
-mover.mesh.position.z=mover.z;
+for(const m of movers){if(m.ax==='x')m.mesh.position.x=m.x+m.off;else m.mesh.position.z=m.z+m.off}
 gates.forEach(g=>{g.mesh.position.y=3+g.open*5.4;g.lamp.material.emissive.setHex(g.open>.5?0xffb84a:0xc0412f)});
-plateMesh.material.emissiveIntensity=plate.down?2.5:0;plateMesh.position.y=plate.down?.02:.06;
-lvShrine.face.material.emissive.setHex(lever.on?0xffb84a:0xff5030);lvShrine.face.material.emissiveIntensity=lever.on?3:1+.6*Math.sin(T*5);lvShrine.h.material.color.setHex(lever.on?0xffb84a:0xff5030);lvShrine.h.material.opacity=lever.on?.8:.35;
+for(const pl of plates){pl.mesh.material.emissiveIntensity=pl.down?2.5:0;pl.mesh.position.y=pl.down?.02:.06}
+for(const lv of levers){const sh=lv.shrine;sh.face.material.emissive.setHex(lv.on?0xffb84a:0xff5030);sh.face.material.emissiveIntensity=lv.on?3:1+.6*Math.sin(T*5);sh.h.material.color.setHex(lv.on?0xffb84a:0xff5030);sh.h.material.opacity=lv.on?.8:.35}
 for(const s of shrines)if(s){if(s.on>0)s.on=Math.min(1,s.on+dt*1.5);s.face.material.emissiveIntensity=.25+s.on*3.2;s.h.material.opacity=s.on*.8}
-kDoor.position.y=door*2.2;
+for(const k of kennels)k.doorMesh.position.y=k.door*2.2;
 if(chest){const c=chest;if(state==='end'){const k=Math.min(1,Math.max(0,(endT-.45)/.9));c.lid.rotation.z=-1.95*(1-(1-k)**3);c.glow.material.opacity=k*.95;c.glow.scale.setScalar(4+k*3+Math.sin(T*6)*.3);
 if(endT>.85&&!c.burst){c.burst=true;sfx('shard');buzz([30,40,60]);shake=.3;c.c.forEach((q,i)=>{q.x=c.X+(Math.random()-.5)*.8;q.y=1.35;q.z=(Math.random()-.5)*.6;q.vx=-(.6+Math.random()*3.2);q.vy=5+Math.random()*5;q.vz=(Math.random()-.5)*5;q.r=Math.random()*6;q.w=(Math.random()-.5)*24;q.t=-i*.012})}
 if(c.burst){const m=new THREE.Matrix4(),qq=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1),pp=new THREE.Vector3();let snd=0;
@@ -776,7 +783,7 @@ if(state==='caught'&&caughtT>.5)lock=null;
 
 const a=ashG.attributes.position.array;for(let i=0;i<ashN;i++){let x=a[i*3],y=a[i*3+1];y+=CF.ashV*dt*(.5+(i%7)*.12);if(y>14)y-=14;x+=Math.sin(T*.7+i)*.01-dt*.3;if(y<0)y+=14;if(x<cam.tx-20)x+=40;if(x>cam.tx+20)x-=40;a[i*3]=x;a[i*3+1]=y}ashG.attributes.position.needsUpdate=true;
 // HUD
-const hh=state==='play'?hints.find(q=>P.x>=q[0]&&P.x<q[1]&&(q[0]!==30||released)&&(q[0]!==21||!released)):null;
+const hh=state==='play'?hints.find(q=>P.x>=q[0]&&P.x<q[1]&&(!q[3]||q[3]())):null;
 if(hh){const tx=GP.active?padText(hh[2]):hh[2];if(tx!==hintTxt){hintTxt=tx;$('hint').textContent=tx}}css('hint','opacity',hh?'1':'0');
 css('det','opacity',(sus>0||lock)&&state==='play'?'1':'0');css('detbar','width',Math.round(lock?100:sus*100)+'%');{const t=lock?'¡Objetivo fijado!':'Te están viendo';if($('dett').textContent!==t)$('dett').textContent=t}
 css('toast','opacity',toastT>0?'1':'0');
@@ -792,7 +799,7 @@ if(state==='play'&&!paused&&!autoQ){perfHold-=raw;if(perfHold<=0){perfAcc+=raw;p
 /* ================= CAMPAÑAS: final, mapa y cambio de campaña ================= */
 const fmT=v=>`${Math.floor(v/60)}:${String(Math.floor(v%60)).padStart(2,'0')}`;
 function showEnd(){PROG=loadProg();const best=PROG.best[CAMP]||0,rec=!best||runT<best;if(rec)PROG.best[CAMP]=runT;
-PROG.shards[CAMP]=Math.max(PROG.shards[CAMP]||0,shardN);PROG.done[CAMP]=true;PROG.unl=Math.max(PROG.unl,Math.min(8,CAMP+1));
+PROG.shards[CAMP]=Math.max(PROG.shards[CAMP]||0,shardN);PROG.stot=PROG.stot||{};PROG.stot[CAMP]=shards.length;PROG.done[CAMP]=true;PROG.unl=Math.max(PROG.unl,Math.min(8,CAMP+1));
 const gold=100+CAMP*50+shardN*20+(deaths===0?150:0);let treasure=0;if(CAMP===8&&!PROG.treasure){treasure=5000;PROG.treasure=true}
 PROG.coins+=gold+treasure;saveProg(PROG);
 $('eh').textContent=CAMP===8?'¡EL TESORO ES TUYO!':`CAMPAÑA ${CAMP} SUPERADA`;
@@ -812,7 +819,7 @@ function closeMap(silent){mapOpen=false;$('camp').style.display='none';if(!silen
 function mapMove(d){const n=Math.max(0,Math.min(7,mapSel+d));if(n===mapSel)return;mapSel=n;renderMap();sfx('step')}
 function mapPlay(){goCamp(mapSel+1)}
 function renderMap(){const c=$('cgrid');c.innerHTML=CAMPS.map((k,i)=>{const n=i+1,lock=n>PROG.unl,done=PROG.done[n];
-return `<button type="button" class="cb${lock?' lock':''}${done?' done':''}${i===mapSel?' sel':''}${n===8?' fin':''}" data-n="${n}"><b>${lock?'🔒':n===8?'🏆 8':n}</b><span>${k.n}</span><small>${lock?'Bloqueada':done?`✓ ${fmT(PROG.best[n]||0)} · ◆ ${PROG.shards[n]||0}/${shards.length}`:'Disponible'}</small></button>`}).join('');
+return `<button type="button" class="cb${lock?' lock':''}${done?' done':''}${i===mapSel?' sel':''}${n===8?' fin':''}" data-n="${n}"><b>${lock?'🔒':n===8?'🏆 8':n}</b><span>${k.n}</span><small>${lock?'Bloqueada':done?`✓ ${fmT(PROG.best[n]||0)} · ◆ ${PROG.shards[n]||0}/${(PROG.stot&&PROG.stot[n])||'?'}`:'Disponible'}</small></button>`}).join('');
 c.querySelectorAll('.cb').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.n;mapSel=n-1;if(n>PROG.unl){renderMap();buzz([20,30,20]);return}goCamp(n)}));
 $('ccoins').textContent=`🪙 ${PROG.coins.toLocaleString('es-PE')} monedas de oro${PROG.treasure?' · 🏆 Tesoro del templo conseguido':''}`;
 $('cdesc').textContent=(mapSel+1>PROG.unl?'Supera la campaña anterior para desbloquearla. ':'')+CAMPS[mapSel].t}
@@ -863,7 +870,7 @@ $('pbtn').addEventListener('click',e=>{e.currentTarget.blur();buzz(12);if(state=
 crates=crate0.map(([x,y,z])=>({x,y,z,hw:CS/2,h:CS,vy:0,on:true}));syncCrateMeshes();saveSnap();
 // --- Fusión: une las mallas que no se mueven por material y por tramo de 32 m, y pasa los halos fijos a un solo sistema de puntos.
 function mergeStatic(){scene.updateMatrixWorld(true);
-const dyn=new Set([...(chest?[chest.lid,chest.glow,chest.coins]:[]),player,blob,skyDome,kDoor,plateMesh,mover.mesh,objMark,flashFx.m,flashFx.r,flash,reticle,ash,lvShrine.h,...crateMeshes,...gates.map(g=>g.mesh),...covers.map(c=>c.mesh),...covers.map(c=>c.cap),...banners.map(b=>b.piv),...shards.map(q=>q.g),...shrines.filter(Boolean).map(q=>q.h),...hounds.map(h=>h.m.g),...bats.map(b=>b.m.g),...dusts.map(d=>d.s),...drones.flatMap(d=>[d.m.g,d.m.beam,d.m.laser,d.m.spot])]);
+const dyn=new Set([...(chest?[chest.lid,chest.glow,chest.coins]:[]),player,blob,skyDome,...kennels.map(k=>k.doorMesh),...plates.map(q=>q.mesh),...movers.map(m=>m.mesh),objMark,flashFx.m,flashFx.r,flash,reticle,ash,...levers.map(l=>l.shrine.h),...crateMeshes,...gates.map(g=>g.mesh),...covers.map(c=>c.mesh),...covers.map(c=>c.cap),...banners.map(b=>b.piv),...shards.map(q=>q.g),...shrines.filter(Boolean).map(q=>q.h),...hounds.map(h=>h.m.g),...bats.map(b=>b.m.g),...dusts.map(d=>d.s),...drones.flatMap(d=>[d.m.g,d.m.beam,d.m.laser,d.m.spot])]);
 const isDyn=o=>{for(let q=o;q&&q!==scene;q=q.parent)if(dyn.has(q))return true;return false};
 const groups=new Map(),drop=[],hal=[],box=new THREE.Box3(),ctr=new THREE.Vector3();
 scene.traverse(o=>{if(isDyn(o))return;
@@ -905,6 +912,6 @@ let introMode=false;try{introMode=sessionStorage.getItem('ceniza-intro')==='1';s
 if(introMode){$('mh').textContent=`CAMPAÑA ${CAMP}`;$('msub').textContent=CF.n.toUpperCase();$('mtxt').textContent=CF.t;$('go').textContent='Comenzar'}
 else{$('mtxt').textContent='Guía al Espíritu Guardián por 8 campañas: escapa de los perros, esquiva a los drones y llega a la caja de monedas de oro del Santuario.';$('go').textContent='Campañas'}
 $('go').hidden=false;fade=0;
-window.__ceniza={CAMP,CF,MIR,get chest(){return chest},openMap,goCamp,showEnd,get mapOpen(){return mapOpen},get endT(){return endT},set st(v){state=v},renderer,scene,bats,shards,tryFlash,get HP(){return HP},get shardN(){return shardN},sfx,get tension(){return tension},zoneAt,objective,inF,pollPad,get paused(){return paused},GP,gjoy,camera,update,sync,composer,K,P,cam,joy,hounds,drones,plate,lever,gates,mover,restartAll,get crates(){return crates},get st(){return state},get cp(){return cp},get sus(){return sus},get lock(){return lock}};
+window.__ceniza={CAMP,CF,MIR,get chest(){return chest},openMap,goCamp,showEnd,get mapOpen(){return mapOpen},get endT(){return endT},set st(v){state=v},renderer,scene,bats,shards,tryFlash,get HP(){return HP},get shardN(){return shardN},sfx,get tension(){return tension},zoneAt,objective,inF,pollPad,get paused(){return paused},GP,gjoy,camera,update,sync,composer,K,P,cam,joy,hounds,drones,plates,levers,gates,movers,kennels,cps,get EXIT(){return EXIT},LEND,LAY,restartAll,get crates(){return crates},get st(){return state},get cp(){return cp},get sus(){return sus},get lock(){return lock}};
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&!window.Capacitor)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
