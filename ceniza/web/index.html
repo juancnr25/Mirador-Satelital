@@ -45,6 +45,25 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #det b{display:block;width:120px;height:8px;background:#0a0806aa;border-radius:4px;overflow:hidden;margin-left:auto;margin-bottom:4px}
 #det i{display:block;height:100%;width:0;background:var(--red)}
 #toast{position:absolute;top:42%;left:0;right:0;text-align:center;font:900 30px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.04em;opacity:0;transition:opacity .3s}
+#camp{background:#0a0806;grid-auto-rows:max-content;display:none;overflow:auto;place-content:start center;padding-top:calc(14px + env(safe-area-inset-top));z-index:5}
+#camp h2{font-size:clamp(34px,6vw,56px)}
+#cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,172px));gap:10px;justify-content:center}
+#camp .cb{all:unset;box-sizing:border-box;margin:0;font:inherit;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;background:#2a231c;border:2px solid #4a3d31;color:var(--ink);cursor:pointer;min-height:92px;text-align:left;transition:border-color .15s,box-shadow .15s}
+#camp .cb b{font:900 26px "Big Shoulders Display",Impact,sans-serif;color:#e0aa3e}
+#camp .cb span{font:700 15px Barlow,sans-serif}
+#camp .cb small{font-size:12px;color:var(--dim)}
+#camp .cb.done{border-color:#7a5a24}#camp .cb.sel{border-color:#ffd27a;box-shadow:0 0 0 2px #ffd27a55,0 0 22px #ffb84a55}
+#camp .cb.lock{opacity:.45;cursor:default}
+#camp .cb.fin{background:linear-gradient(135deg,#3a2a10,#6a4a14)}
+#ccoins{color:#ffd27a;font-weight:700}
+#cdesc{min-height:2.6em;color:var(--dim);max-width:560px}
+@media (max-width:640px){#cgrid{grid-template-columns:repeat(2,minmax(0,172px))}}
+@media (max-height:520px){#camp .cb{min-height:66px;padding:6px 10px}#camp .cb b{font-size:20px}#camp h2{font-size:30px}#cdesc{min-height:0}}
+#end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#end .row button{margin-top:4px}
+#ecoin{font-weight:700;color:#6a4a0a}
+#end.gold{background:radial-gradient(circle at 50% 40%,#fff4c8f2,#e8b850f2)}
+#loadc{position:absolute;inset:0;display:none;place-items:center;font:900 clamp(24px,5vw,38px) "Big Shoulders Display",Impact,sans-serif;letter-spacing:.04em;color:#f1e6d4;background:#0a0806;z-index:20;text-align:center;padding:20px}
 #fade{position:absolute;inset:0;background:#0a0806;opacity:1;pointer-events:none}
 .ov{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;padding:20px}
 .ov h2{font:900 clamp(44px,9vw,84px)/1 "Big Shoulders Display",Impact,sans-serif;margin:0;letter-spacing:.03em}
@@ -87,13 +106,15 @@ body.pad #touch{display:none!important}
 <div id="touch"><div id="joy"><div id="knob"></div></div><div id="joyhint">Toca y desliza para moverte</div>
 <div id="btns"><button data-k="a" type="button">ACCIÓN</button><button data-k="j" class="big" type="button" aria-label="Saltar"><svg viewBox="0 0 24 24"><path d="M12 4 4 14h5v6h6v-6h5z"/></svg></button></div></div>
 <div id="fade"></div>
-<div class="ov" id="menu"><h2>CENIZA</h2><p style="font:700 18px Barlow,sans-serif;color:#e0aa3e;letter-spacing:.08em;margin:-4px 0 4px">ESPÍRITU GUARDIÁN DE LA CENIZA</p><p id="mtxt">Cargando el mundo 3D…</p><small class="tch">Se juega mejor con el teléfono en horizontal.</small><small style="opacity:.6">v1.6.2</small><p id="padline" style="color:#e0aa3e;font-weight:600"></p><small>Puedes jugar con un mando DualShock 4 o DualSense conectado por Bluetooth.</small><button id="go" type="button" hidden>Jugar</button></div>
+<div class="ov" id="menu"><h2 id="mh">CENIZA</h2><p id="msub" style="font:700 18px Barlow,sans-serif;color:#e0aa3e;letter-spacing:.08em;margin:-4px 0 4px">ESPÍRITU GUARDIÁN DE LA CENIZA</p><p id="mtxt">Cargando el mundo 3D…</p><small class="tch">Se juega mejor con el teléfono en horizontal.</small><small style="opacity:.6">v1.7</small><p id="padline" style="color:#e0aa3e;font-weight:600"></p><small>Puedes jugar con un mando DualShock 4 o DualSense conectado por Bluetooth.</small><button id="go" type="button" hidden>Jugar</button></div>
 <div class="ov" id="pause"><h2>PAUSA</h2><div class="set"><button id="camg" type="button">Cámara: guiada</button><button id="mark" type="button">Marcador de objetivo: sí</button><button id="vib" type="button">Vibración: sí</button><button id="q" type="button">Calidad</button></div><div class="ctl"><b>Stick izquierdo / cruceta</b><span>Moverte</span><b>Stick derecho · L1 / R1</b><span>Girar la cámara</span><b>✕</b><span>Saltar (mantén para saltar más alto)</span><b>□ · ○</b><span>Acción: arrastrar cajas, activar santuarios o lanzar un destello del farol</span><b>△</b><span>Centrar la cámara detrás de ti</span><b>Share / Create</b><span>Volver al punto de control</span><b>Options</b><span>Pausa</span></div><button id="resume" type="button">Continuar</button></div>
-<div class="ov" id="end"><h2>SALISTE DE LA NIEBLA</h2><p id="etxt"></p><p id="erec" style="font-weight:700;color:#8a5a12"></p><button id="again" type="button">Jugar otra vez</button></div>
+<div class="ov" id="end"><h2 id="eh">SALISTE DE LA NIEBLA</h2><p id="etxt"></p><p id="erec" style="font-weight:700;color:#8a5a12"></p><p id="ecoin"></p><div class="row"><button id="next" type="button">Siguiente campaña</button><button id="again" type="button">Repetir</button><button id="emap" type="button">Mapa de campañas</button></div></div>
+<div class="ov" id="camp"><h2>CAMPAÑAS</h2><p id="ccoins"></p><div id="cgrid"></div><p id="cdesc"></p><button id="cback" type="button">Volver</button></div>
+<div id="loadc"></div>
 </div>
 <div id="err" style="display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#3a0d08;color:#ffd8cc;border:1px solid #ff6a50;border-radius:8px;padding:8px 10px;font:13px/1.4 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto"></div>
 <script>
-window.showErr=function(e){var b=document.getElementById('err');if(!b)return;var m=(e&&(e.stack||e.message))||String(e);b.style.display='block';b.textContent='Ceniza v1.6.2 · error: '+String(m).slice(0,600)+'\nToma una captura y envíala.';};
+window.showErr=function(e){var b=document.getElementById('err');if(!b)return;var m=(e&&(e.stack||e.message))||String(e);b.style.display='block';b.textContent='Ceniza v1.7 · error: '+String(m).slice(0,600)+'\nToma una captura y envíala.';};
 addEventListener('error',function(ev){showErr(ev.error||ev.message)});addEventListener('unhandledrejection',function(ev){showErr(ev.reason)});
 setTimeout(function(){var g=document.getElementById('go');if(g&&g.hidden){showErr('El juego no terminó de cargar en 20 s (WebGL: '+(!!document.createElement('canvas').getContext('webgl2'))+')')}},20000);
 </script>
