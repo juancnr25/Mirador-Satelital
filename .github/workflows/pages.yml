@@ -43,6 +43,12 @@ jobs:
           npm ci
           sh build.sh
           cp -r dist ../dist/turbo
+      - name: Empleos JC (PWA en /empleos/)
+        run: |
+          cd empleos
+          npm ci
+          sh build.sh
+          cp -r dist ../dist/empleos
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

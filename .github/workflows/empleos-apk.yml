@@ -1,0 +1,84 @@
+name: Compilar APK Empleos JC
+
+on:
+  push:
+    branches: [main]
+    paths: ['empleos/**', '!empleos/scanner/**', '.github/workflows/empleos-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: empleos-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: empleos
+    env:
+      KS_PASS: ${{ secrets.EMPLEOS_KEYSTORE_PASS }}
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar la llave de firma
+        run: |
+          if [ -z "$KS_PASS" ]; then
+            echo "::error::Falta el secreto EMPLEOS_KEYSTORE_PASS. Agrégalo en Settings > Secrets and variables > Actions y vuelve a ejecutar este workflow."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: empleos/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: sh build.sh
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          sh scripts/android-setup.sh
+
+      - name: Sincronizar y compilar (firmado con la llave fija)
+        run: |
+          export KS_PATH="$GITHUB_WORKSPACE/empleos/android-key/empleos.p12"
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk Empleos-JC.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Empleos-JC.apk
+          path: empleos/Empleos-JC.apk
+
+      # La app lee versionCode de estas notas para ofrecer la actualización.
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTAS="Empleos JC ${VERSION_NAME} (versionCode=${VERSION_CODE} versionName=${VERSION_NAME}), commit ${GITHUB_SHA::7}.
+          Firmado siempre con la misma llave: se instala encima de la versión anterior sin desinstalar y conserva tus datos.
+          Versión para iPhone: https://juancnr25.github.io/Mirador-Satelital/empleos/"
+          if gh release view empleos-apk-latest >/dev/null 2>&1; then
+            gh release upload empleos-apk-latest Empleos-JC.apk --clobber
+            gh release edit empleos-apk-latest --title "Empleos JC ${VERSION_NAME}" --notes "$NOTAS"
+          else
+            gh release create empleos-apk-latest Empleos-JC.apk --title "Empleos JC ${VERSION_NAME}" --notes "$NOTAS"
+          fi

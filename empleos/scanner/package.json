@@ -1,0 +1,9 @@
+{
+  "name": "empleos-buscador",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Buscador de empleos de JC: revisa fuentes, puntúa con palabras clave e IA (Groq/Gemini) y avisa por Telegram y push.",
+  "scripts": { "start": "node index.mjs" },
+  "dependencies": { "web-push": "^3.6.7" }
+}

@@ -1,0 +1,57 @@
+name: Buscar empleos
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # cada 3 horas (minuto 17, hora UTC)
+  workflow_dispatch:
+    inputs:
+      seco:
+        description: 'Solo probar (no guarda ni avisa)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['empleos/scanner/**', '.github/workflows/empleos-scan.yml']
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: empleos-scan
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: empleos/scanner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: empleos/scanner/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Buscar, puntuar y avisar
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          DRY_RUN: ${{ inputs.seco && '1' || '0' }}
+        run: node index.mjs
+
+      # GitHub pausa los workflows programados de repos sin actividad en 60 días; esto lo mantiene activo.
+      - name: Mantener activa la búsqueda programada
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/empleos-scan.yml/enable" || true

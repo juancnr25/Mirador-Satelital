@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Empleos JC">
+<title>Empleos JC</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0c0f;--panel:#12161c;--panel2:#181e26;--line:#232b36;--ink:#e8edf3;--dim:#8a96a6;--amber:#f59e0b;--cyan:#06b6d4;--ok:#22c55e;--err:#ef4444;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+.mono{font-family:var(--mono)}
+button,select,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:20;background:rgba(10,12,15,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--amber),#b45309);display:grid;place-items:center;font:800 15px var(--mono);color:#111}
+.tit{flex:1}
+.tit h1{margin:0;font-size:18px;letter-spacing:.02em}
+.tit p{margin:0;color:var(--dim);font:12px var(--mono)}
+#sync{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:18px}
+#sync.girando{animation:g 1s linear infinite;color:var(--cyan)}
+@keyframes g{to{transform:rotate(360deg)}}
+#filtros{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+#q{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);outline:none}
+#q:focus{border-color:var(--cyan)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:13px;white-space:nowrap}
+.chip.on{border-color:var(--amber);color:var(--amber);background:rgba(245,158,11,.1)}
+.chips select{flex:0 0 auto;padding:6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:13px}
+#act{display:flex;align-items:center;gap:8px;margin:10px 14px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--amber);background:rgba(245,158,11,.1)}
+#act span{flex:1;font-size:14px}
+#act .x{background:none;border:0;color:var(--dim);font-size:18px}
+#aviso-clave{margin:10px 14px 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--cyan);color:var(--cyan);font-size:13px;cursor:pointer}
+main{padding:10px calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left));max-width:760px;margin:0 auto}
+#lista{display:flex;flex-direction:column;gap:10px}
+.card{display:flex;gap:12px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer}
+.card:active{background:var(--panel2)}
+.card.descartada{opacity:.5}
+.card.postule{border-color:rgba(34,197,94,.45)}
+.card.guardada{border-color:rgba(245,158,11,.45)}
+.pt{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--c);color:var(--c);font:800 16px var(--mono)}
+.pt.grande{flex-basis:62px;height:62px;font-size:22px}
+.cb{flex:1;min-width:0}
+.cb h3{margin:0 0 2px;font-size:15px;line-height:1.3}
+.nuevo{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:5px;background:var(--cyan);color:#001318;font:800 10px var(--mono);vertical-align:2px}
+.ent{margin:0;color:var(--dim);font-size:13px}
+.mt{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:5px}
+.mt span{font-size:12px;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--ink)}
+.tag.estado{color:var(--cyan)!important}.tag.privado{color:var(--amber)!important}.tag.empresa{color:#a78bfa!important}
+.cierre{color:#fca5a5!important}
+.mot{margin:6px 0 0;font-size:13px;color:#cbd5e1}
+.pie{margin:6px 0 0;font-size:11px;color:var(--dim)}
+.est-guardada{color:var(--amber)}.est-postule{color:var(--ok)}.est-descartada{color:var(--err)}
+.vacio,.cargando{color:var(--dim);text-align:center;padding:30px 10px}
+.error{color:var(--err)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,12,15,.96);border-top:1px solid var(--line);padding:6px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+nav.tabs button{position:relative;background:none;border:0;color:var(--dim);font-size:11px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button b{font-size:19px;line-height:1}
+nav.tabs button.on{color:var(--amber)}
+nav.tabs i{position:absolute;top:0;right:calc(50% - 22px);font:700 10px var(--mono);font-style:normal;background:var(--cyan);color:#001318;border-radius:8px;padding:0 4px}
+nav.tabs i:empty{display:none}
+#hoja{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#hoja.on{display:flex}
+.hj{position:relative;width:100%;max-width:760px;max-height:92vh;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;border:1px solid var(--line);padding:18px calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.cerrar{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);font-size:16px}
+.hj-top{display:flex;gap:12px;align-items:center;padding-right:40px}
+.hj h2{margin:0;font-size:18px;line-height:1.25}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:14px 0;font-size:13px}
+.datos dt{color:var(--dim)}.datos dd{margin:0}
+.falt{margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);font-size:13px}
+.falt ul,.iabox ul{margin:4px 0 6px;padding-left:18px}
+.res{font-size:13px;color:#cbd5e1}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:14px}
+.btn.on{border-color:var(--amber);color:var(--amber)}
+.btn.main{background:var(--amber);border-color:var(--amber);color:#111;font-weight:700}
+.btn.cyan{border-color:var(--cyan);color:var(--cyan)}
+.btn.ancho{width:100%;margin:4px 0 14px}
+.btn:active{transform:scale(.98)}
+textarea,input[type=text],input[type=password],select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--cyan)}
+textarea{resize:vertical}
+.lbl{display:block;margin:12px 0 5px;font-size:13px;color:var(--dim)}
+.lbl small{opacity:.8}
+.iabox{padding:12px;border-radius:12px;border:1px solid var(--cyan);background:rgba(6,182,212,.06);font-size:14px}
+.carta{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;margin:0 0 10px}
+details{margin-top:12px}
+summary{color:var(--cyan);cursor:pointer;font-size:14px}
+details pre{white-space:pre-wrap;font-size:12px;color:#cbd5e1;max-height:50vh;overflow:auto}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.box h2{margin:0 0 6px;font-size:15px;color:var(--amber);letter-spacing:.02em}
+.peq{font-size:12px;color:var(--dim);margin:6px 0}
+.fila{display:flex;gap:8px}
+.fila input{flex:1}
+.sw{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.sw input{width:20px;height:20px;accent-color:var(--amber)}
+input[type=range]{width:100%;accent-color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.kpis div{background:var(--panel2);border-radius:10px;padding:8px;text-align:center}
+.kpis b{display:block;font:800 20px var(--mono);color:var(--cyan)}
+.kpis span{font-size:11px;color:var(--dim)}
+.tb{width:100%;border-collapse:collapse;font-size:13px}
+.tb td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb tr.e td{color:var(--err);font-size:11px;border-bottom:0;padding-top:0}
+.r{text-align:right}
+.ok{color:var(--ok)}.warn{color:var(--amber)}.err{color:var(--err)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:60;background:#1f2937;border:1px solid var(--line);padding:10px 14px;border-radius:10px;font-size:14px;max-width:90vw;transition:.2s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">JC</div>
+    <div class="tit"><h1>Empleos JC</h1><p id="sub">Cargando…</p></div>
+    <button id="sync" aria-label="Actualizar">⟳</button>
+  </div>
+  <div id="filtros">
+    <input id="q" type="search" placeholder="Buscar cargo, entidad o lugar" autocomplete="off">
+    <div class="chips">
+      <button class="chip on" data-sector="todas">Todas</button>
+      <button class="chip" data-sector="estado">Estado</button>
+      <button class="chip" data-sector="privado">Privado</button>
+      <button class="chip" data-sector="empresa">Empresas</button>
+      <select id="min" aria-label="Puntaje mínimo"><option value="0">Puntaje: todas</option><option value="40">≥ 40</option><option value="60">≥ 60</option><option value="80">≥ 80</option></select>
+      <select id="orden" aria-label="Orden"><option value="puntaje">Mejor puntaje</option><option value="fecha">Más recientes</option></select>
+      <button class="chip" data-desc>Ver descartadas</button>
+    </div>
+  </div>
+</header>
+<div id="act" hidden></div>
+<div id="aviso-clave" hidden>Ingresa la clave de la app en Ajustes para sincronizar tus estados entre el iPhone y el Xiaomi →</div>
+<main>
+  <section id="vista-lista"><div id="lista"></div></section>
+  <section id="vista-fuentes" hidden></section>
+  <section id="vista-ajustes" hidden></section>
+</main>
+<nav class="tabs">
+  <button data-tab="nuevas" class="on"><b>◉</b>Nuevas<i></i></button>
+  <button data-tab="guardadas"><b>★</b>Guardadas<i></i></button>
+  <button data-tab="postule"><b>✓</b>Postulé<i></i></button>
+  <button data-tab="fuentes"><b>⌁</b>Fuentes</button>
+  <button data-tab="ajustes"><b>⚙</b>Ajustes</button>
+</nav>
+<div id="hoja"></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
