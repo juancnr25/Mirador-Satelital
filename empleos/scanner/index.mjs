@@ -46,6 +46,13 @@ for (const o of porId.values()) {
   if (kw >= cfg.umbral_guardar) candidatas.push(o);
 }
 resumen.candidatas = candidatas.length;
+if (SECO) {
+  console.log(`Config: fuerte=${(cfg.fuerte || []).length} medio=${(cfg.medio || []).length} excluir=${(cfg.excluir || []).length} umbral=${cfg.umbral_guardar}`);
+  const top = [...porId.values()].sort((a, b) => b.puntaje_kw - a.puntaje_kw).slice(0, 30);
+  for (const o of top) console.log(`  ${String(o.puntaje_kw).padStart(3)} [${o.fuente}] ${o.titulo.slice(0, 90)} · ${o.razon || ''}`);
+  const tb = [...porId.values()].filter((o) => o.fuente === 'trabajando.pe').slice(0, 8);
+  for (const o of tb) console.log(`  tb: ${o.titulo.slice(0, 90)} | ${o.url}`);
+}
 
 // 3. Solo las que no están en la base
 const existentes = candidatas.length ? await idsExistentes(candidatas.map((o) => o.id)) : new Set();
