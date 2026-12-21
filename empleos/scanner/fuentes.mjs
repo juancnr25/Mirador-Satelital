@@ -112,7 +112,8 @@ export function leerPT(html) {
 
 // ---------- trabajando.pe (bolsa privada que permite lectura) ----------
 const TB = 'https://trabajando.pe/';
-export const PAGINAS_TB = [['HSE', 'trabajo-empleo/hse'], ['SSOMA', 'trabajo-empleo/ssoma'], ['Seguridad', 'trabajo-empleo/seguridad'], ['Supervisor', 'trabajo-empleo/supervisor']];
+// Sus páginas por categoría devuelven el mismo listado general: basta leer las últimas y filtrar aquí.
+export const PAGINAS_TB = [['Últimas', '']];
 export function leerTB(html) {
   const out = [];
   const vistos = new Set();
