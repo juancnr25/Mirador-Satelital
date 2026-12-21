@@ -107,4 +107,8 @@ for (const [k, v] of Object.entries(resumen.fuentes)) console.log(`  ${v.ok ? 'O
 console.log(`Leídas ${resumen.leidas} · candidatas ${resumen.candidatas} · nuevas ${resumen.nuevas} · IA ${resumen.evaluadas_ia} · alertas ${resumen.alertas} · ${resumen.segundos}s`);
 console.log(`Telegram: ${resumen.telegram || '-'} · Push: ${resumen.push || '-'}`);
 for (const o of nuevas.slice(0, 25)) console.log(`  [${String(o.puntaje).padStart(3)}|kw ${String(o.puntaje_kw).padStart(3)}] ${o.titulo} — ${o.entidad || ''} — ${o.lugar || ''}`);
+if (SECO) {
+  console.log('Diagnóstico (mejores puntajes por palabras clave, incluidas las ya guardadas):');
+  for (const o of [...porId.values()].sort((a, b) => b.puntaje_kw - a.puntaje_kw).slice(0, 40)) console.log(`  kw ${String(o.puntaje_kw).padStart(3)} | ${o.titulo} — ${o.entidad || ''} — ${o.lugar || ''} | ${o.razon}`);
+}
 if (resumen.errores.length) console.log('Errores:\n  ' + resumen.errores.join('\n  '));

@@ -9,6 +9,10 @@ on:
         description: 'Solo probar (no guarda ni avisa)'
         type: boolean
         default: false
+      sondeo:
+        description: 'Diagnóstico de bolsas de empleo (no guarda nada)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['empleos/scanner/**', '.github/workflows/empleos-scan.yml']
@@ -47,7 +51,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           DRY_RUN: ${{ inputs.seco && '1' || '0' }}
-        run: node index.mjs
+        run: if [ "${{ inputs.sondeo }}" = "true" ]; then node sondeo.mjs; else node index.mjs; fi
 
       # GitHub pausa los workflows programados de repos sin actividad en 60 días; esto lo mantiene activo.
       - name: Mantener activa la búsqueda programada
