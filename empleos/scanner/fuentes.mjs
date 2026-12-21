@@ -2,7 +2,8 @@
 // { fuente, sector, titulo, entidad, lugar, sueldo, contrato, cierre, publicado, url, resumen }
 import { createHash } from 'node:crypto';
 
-const UA = 'Mozilla/5.0 (Linux; Android 14; 2201123G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+// Se identifica tal cual es. Si un sitio bloquea lectores automáticos, se respeta y se reporta.
+const UA = 'Mozilla/5.0 (compatible; EmpleosJC/1.0; buscador personal; +https://github.com/juancnr25/Mirador-Satelital)';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function traerHTML(url) {
@@ -88,7 +89,45 @@ export function leerCDT(html) {
   return out;
 }
 
+// ---------- perutrabajos.com (empleos del Estado, segunda fuente) ----------
+const PT = 'https://www.perutrabajos.com/';
+export const PAGINAS_PT = [
+  ['Ing. Ambiental', 'ofertas-para-INGENIERIA-AMBIENTAL-109.html'],
+  ['Ing. Industrial', 'ofertas-para-INGENIERIA-INDUSTRIAL-107.html'],
+  ['Portada', ''],
+];
+export function leerPT(html) {
+  const out = [];
+  const vistos = new Set();
+  for (const m of html.matchAll(/<a\b[^>]*href="((?:https?:\/\/www\.perutrabajos\.com)?\/empleos-para-[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const url = m[1].startsWith('http') ? m[1] : PT + m[1].replace(/^\//, '');
+    const t = texto(m[2]);
+    if (t.length < 6 || vistos.has(url)) continue;
+    vistos.add(url);
+    const ent = (url.match(/empleos-para-[a-z-]*?-([a-z]+)-(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)-/i) || [])[1] || '';
+    out.push({ fuente: 'perutrabajos.com', sector: 'estado', titulo: t, entidad: ent.toUpperCase(), lugar: '', sueldo: '', contrato: '', cierre: '', publicado: '', url, resumen: '' });
+  }
+  return out;
+}
+
+// ---------- trabajando.pe (bolsa privada que permite lectura) ----------
+const TB = 'https://trabajando.pe/';
+export const PAGINAS_TB = [['HSE', 'trabajo-empleo/hse'], ['SSOMA', 'trabajo-empleo/ssoma'], ['Seguridad', 'trabajo-empleo/seguridad'], ['Supervisor', 'trabajo-empleo/supervisor']];
+export function leerTB(html) {
+  const out = [];
+  const vistos = new Set();
+  for (const m of html.matchAll(/<a\b[^>]*href="(https?:\/\/trabajando\.pe\/trabajo\/[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const t = texto(m[2]);
+    if (t.length < 6 || vistos.has(m[1])) continue;
+    vistos.add(m[1]);
+    const lugar = (m[1].match(/trabajo\/[^/]*?-(lima|loreto|iquitos|arequipa|cusco|piura|ucayali|pucallpa|la-libertad|ica|junin|callao)-/i) || [])[1] || '';
+    out.push({ fuente: 'trabajando.pe', sector: 'privado', titulo: t, entidad: '', lugar: lugar.replace('-', ' '), sueldo: '', contrato: '', cierre: '', publicado: '', url: m[1], resumen: '' });
+  }
+  return out;
+}
+
 // ---------- Computrabajo (bolsa privada) ----------
+// Desde servidores de GitHub responde 403 (bloquea lectores automáticos). Solo se usa si se activa en Ajustes.
 const CT = 'https://pe.computrabajo.com';
 export const BUSQUEDAS_PRIVADAS = [
   'trabajo-de-hse-en-loreto', 'trabajo-de-ssoma-en-loreto', 'trabajo-de-seguridad-en-loreto',
@@ -174,3 +213,5 @@ export async function recorrer(lista, lector, resumen, etiquetaFuente) {
 export const urlsEstado = () => PAGINAS_ESTADO.map(([n, p]) => [n, CDT + p]);
 export const urlsPrivadas = () => BUSQUEDAS_PRIVADAS.map((s) => [s.replace('trabajo-de-', ''), `${CT}/${s}`]);
 export const urlsEmpresas = (empresas) => empresas.map((e) => [e, `${CT}/trabajo-de-${slug(e)}`]);
+export const urlsPT = () => PAGINAS_PT.map(([n, p]) => [n, PT + p]);
+export const urlsTB = () => PAGINAS_TB.map(([n, p]) => [n, TB + p]);

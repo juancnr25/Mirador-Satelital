@@ -1,6 +1,6 @@
 // Buscador de empleos de JC. Corre en GitHub Actions cada 3 horas.
 import { leerConfig, idsExistentes, insertarOfertas, contarOfertas, ultimasCorridas, guardarCorrida, guardarMeta, leerMeta } from './db.mjs';
-import { recorrer, leerCDT, leerCT, leerEnlaces, urlsEstado, urlsPrivadas, urlsEmpresas, idDe, detalle } from './fuentes.mjs';
+import { recorrer, leerCDT, leerCT, leerPT, leerTB, leerEnlaces, urlsEstado, urlsPrivadas, urlsEmpresas, urlsPT, urlsTB, idDe, detalle } from './fuentes.mjs';
 import { puntuar } from './puntaje.mjs';
 import { evaluar, iaDisponible } from './ia.mjs';
 import { avisarTelegram, avisarPush, avisarTexto } from './avisos.mjs';
@@ -16,10 +16,17 @@ const f = cfg.fuentes || { estado: true, privado: true, empresas: true };
 
 // 1. Leer fuentes
 let todas = [];
-if (f.estado !== false) todas.push(...await recorrer(urlsEstado(), leerCDT, resumen, 'Estado'));
-if (f.privado !== false) todas.push(...await recorrer(urlsPrivadas(), (h) => leerCT(h, 'privado'), resumen, 'Computrabajo'));
-if (f.empresas !== false) {
+if (f.estado !== false) {
+  todas.push(...await recorrer(urlsEstado(), leerCDT, resumen, 'Estado'));
+  todas.push(...await recorrer(urlsPT(), leerPT, resumen, 'Estado (perutrabajos)'));
+}
+if (f.privado !== false) todas.push(...await recorrer(urlsTB(), leerTB, resumen, 'trabajando.pe'));
+// Computrabajo bloquea lectores automáticos desde servidores; queda apagado salvo que se active.
+if (f.computrabajo === true) {
+  todas.push(...await recorrer(urlsPrivadas(), (h) => leerCT(h, 'privado'), resumen, 'Computrabajo'));
   todas.push(...await recorrer(urlsEmpresas(cfg.empresas || []), (h) => leerCT(h, 'empresa'), resumen, 'Empresa'));
+}
+if (f.empresas !== false) {
   const vigilar = (cfg.urls_vigilar || []).filter((u) => /^https?:\/\//.test(u)).map((u) => [new URL(u).hostname, u]);
   todas.push(...await recorrer(vigilar, (h, u) => leerEnlaces(h, u), resumen, 'Web'));
 }
@@ -52,8 +59,10 @@ const conIA = iaDisponible();
 for (const [i, o] of nuevas.entries()) {
   o.puntaje = o.puntaje_kw;
   o.motivo = o.razon ? `Coincide: ${o.razon}` : '';
-  if (!conIA || i >= maxIA) continue;
+  if (i >= maxIA) continue;
   o.detalle = await detalle(o.url);
+  if (/convocatoria concluida|ya no (esta|está) vigente|proceso (concluido|finalizado)|esta oferta (ha )?(caducado|expirado)/i.test(o.detalle)) { o.cerrada = true; continue; }
+  if (!conIA) continue;
   const ev = await evaluar(o, cfg, resumen.errores);
   if (ev) {
     resumen.evaluadas_ia++;
@@ -65,7 +74,7 @@ for (const [i, o] of nuevas.entries()) {
 }
 
 // 5. Guardar
-const filas = nuevas.map((o) => ({
+const filas = nuevas.filter((o) => !o.cerrada).map((o) => ({
   id: o.id, fuente: o.fuente, sector: o.sector, titulo: o.titulo.slice(0, 380), entidad: o.entidad || null,
   lugar: o.lugar || null, sueldo: o.sueldo || null, contrato: o.contrato || null, cierre: o.cierre || null,
   publicado: o.publicado || null, url: o.url, resumen: o.resumen || null, detalle: o.detalle ? o.detalle.slice(0, 4000) : null,

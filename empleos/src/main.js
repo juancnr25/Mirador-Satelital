@@ -268,6 +268,17 @@ async function pintarFuentes() {
       </section>
       ${u ? `<section class="box"><h2>Fuentes</h2><table class="tb">${filas}</table></section>` : ''}
       ${u?.resumen.errores?.length ? `<section class="box"><h2>Errores</h2><ul class="mono peq">${u.resumen.errores.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+      <section class="box"><h2>Bolsas privadas</h2>
+        <p class="peq">Computrabajo, Bumeran, Indeed y LinkedIn bloquean lectores automáticos, así que el buscador no las revisa. Ábrelas aquí y activa sus alertas propias con las mismas búsquedas.</p>
+        <div class="acc">${[
+          ['Computrabajo · HSE Loreto', 'https://pe.computrabajo.com/trabajo-de-hse-en-loreto'],
+          ['Computrabajo · Supervisor HSE', 'https://pe.computrabajo.com/trabajo-de-supervisor-hse'],
+          ['Computrabajo · Seguridad de procesos', 'https://pe.computrabajo.com/trabajo-de-ingeniero-de-seguridad-de-procesos'],
+          ['Bumeran · HSE', 'https://www.bumeran.com.pe/empleos-busqueda-hse.html'],
+          ['Indeed · HSE Perú', 'https://pe.indeed.com/jobs?q=supervisor+hse&l=Per%C3%BA'],
+          ['LinkedIn · HSE Perú', 'https://www.linkedin.com/jobs/search/?keywords=HSE%20hidrocarburos&location=Per%C3%BA'],
+        ].map(([t, u]) => `<button class="btn" data-ext="${u}">${t} ↗</button>`).join('')}</div>
+      </section>
       <section class="box"><h2>Historial</h2><table class="tb mono">${corridas.map((c) => `<tr><td>${new Date(c.inicio).toLocaleString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td class="r">${c.resumen.nuevas} nuevas</td><td class="r">${c.resumen.alertas} alertas</td></tr>`).join('')}</table></section>`;
   } catch (e) {
     v.innerHTML = `<p class="error">No se pudo leer el estado: ${esc(e.message)}</p>`;
@@ -315,7 +326,7 @@ function pintarAjustes() {
     <label class="lbl">Guardar en el panel desde <b id="ug-v">${c.umbral_guardar ?? 30}</b>/100</label><input type="range" id="ug" min="15" max="60" step="5" value="${c.umbral_guardar ?? 30}">
     <label class="lbl">Fuentes</label>
     <label class="sw"><input type="checkbox" id="f-estado" ${f.estado !== false ? 'checked' : ''}> Estado (SUNAFIL, OEFA, OSINERGMIN y demás)</label>
-    <label class="sw"><input type="checkbox" id="f-privado" ${f.privado !== false ? 'checked' : ''}> Bolsas privadas</label>
+    <label class="sw"><input type="checkbox" id="f-privado" ${f.privado !== false ? 'checked' : ''}> Bolsas privadas que permiten lectura (trabajando.pe)</label>
     <label class="sw"><input type="checkbox" id="f-empresas" ${f.empresas !== false ? 'checked' : ''}> Empresas y páginas vigiladas</label>
   </section>
   <section class="box"><h2>IA del buscador</h2>
@@ -440,6 +451,7 @@ function eventos() {
     pintar();
   };
   $('#lista').onclick = (e) => { const c = e.target.closest('.card'); if (c) abrirDetalle(c.dataset.id); };
+  $('#vista-fuentes').onclick = (e) => { const b = e.target.closest('[data-ext]'); if (b) abrirExterno(b.dataset.ext); };
   $('#sync').onclick = () => sincronizar(true);
   $('#q').oninput = (e) => { S.filtro.q = e.target.value; pintarLista(); };
   $('#filtros').onclick = (e) => {
