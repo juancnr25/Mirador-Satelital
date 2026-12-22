@@ -9,6 +9,17 @@ const SECO = process.env.DRY_RUN === '1';
 const inicio = Date.now();
 const resumen = { ia: iaDisponible(), fuentes: {}, leidas: 0, candidatas: 0, nuevas: 0, evaluadas_ia: 0, alertas: 0, errores: [], seco: SECO };
 
+// GitHub atrasa o se salta ejecuciones programadas. El workflow lo intenta cada 30 min
+// y aquí se descarta si la última búsqueda tiene menos de 2 h 30 min: así se cumple el ritmo de ~3 h.
+if (process.env.GITHUB_EVENT_NAME === 'schedule') {
+  const [ult] = await ultimasCorridas(1).catch(() => []);
+  const min = ult ? (Date.now() - new Date(ult.inicio)) / 60000 : Infinity;
+  if (min < 150) {
+    console.log(`Última búsqueda hace ${Math.round(min)} min: todavía no toca.`);
+    process.exit(0);
+  }
+}
+
 const cfg = await leerConfig();
 cfg.umbral_alerta ??= 65;
 cfg.umbral_guardar ??= 30;

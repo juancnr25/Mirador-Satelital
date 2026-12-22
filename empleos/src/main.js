@@ -13,7 +13,7 @@ const esc = (s = '') => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp
 const S = {
   ofertas: [], estados: new Map(), config: {}, tab: 'nuevas',
   filtro: { q: '', sector: 'todas', min: 40, orden: 'puntaje', verDescartadas: false },
-  online: navigator.onLine, sincronizado: null,
+  online: navigator.onLine, sincronizado: null, busqueda: null,
 };
 
 // ---------- utilidades ----------
@@ -42,6 +42,10 @@ const fecha = (iso) => {
   if (min < 1440) return `hace ${Math.round(min / 60)} h`;
   return d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' });
 };
+// Hora de la última búsqueda del robot (distinta de la hora en que este equipo bajó los datos).
+const HORAS_ATRASO = 5;
+const hora = (iso) => new Date(iso).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' });
+const atrasada = (iso) => Date.now() - new Date(iso) > HORAS_ATRASO * 3600e3;
 const colorPuntaje = (p) => (p >= 80 ? 'var(--ok)' : p >= 60 ? 'var(--amber)' : p >= 40 ? 'var(--cyan)' : 'var(--dim)');
 const estadoDe = (id) => S.estados.get(id)?.estado || 'nueva';
 
@@ -52,12 +56,13 @@ async function cargarCache() {
   if (cfg) S.config = cfg;
   for (const e of await estadosLocal.todos()) S.estados.set(e.oferta_id, e);
   S.sincronizado = await kv.get('sync');
+  S.busqueda = await kv.get('busqueda');
 }
 
 async function sincronizar(manual = false) {
   $('#sync').classList.add('girando');
   try {
-    const [ofertas, cfg] = await Promise.all([api.ofertas(), api.config()]);
+    const [ofertas, cfg, corridas] = await Promise.all([api.ofertas(), api.config(), api.corridas().catch(() => [])]);
     S.ofertas = ofertas;
     S.config = cfg.data || {};
     await kv.set('ofertas', ofertas);
@@ -79,7 +84,11 @@ async function sincronizar(manual = false) {
     }
     S.sincronizado = new Date().toISOString();
     await kv.set('sync', S.sincronizado);
-    if (manual) toast(`Actualizado: ${ofertas.length} ofertas`);
+    if (corridas?.[0]) { S.busqueda = corridas[0].inicio; await kv.set('busqueda', S.busqueda); }
+    if (manual) {
+      const n = ofertas.filter((o) => estadoDe(o.id) === 'nueva' && o.puntaje >= S.filtro.min && calza(o)).length;
+      toast(n ? `${n} ${n === 1 ? 'oferta nueva' : 'ofertas nuevas'} para ti` : 'Al día: no hay ofertas nuevas para tu perfil');
+    }
   } catch (e) {
     toast(S.online ? `No se pudo actualizar (${e.message.slice(0, 60)})` : 'Sin conexión: muestro la última copia');
   } finally {
@@ -167,6 +176,10 @@ function pintarLista() {
   for (const k of Object.keys(cont)) { const b = $(`[data-tab="${k}"] i`); if (b) b.textContent = cont[k] || ''; }
 }
 
+function pintarSub() {
+  $('#sub').textContent = (S.busqueda ? `Última búsqueda ${fecha(S.busqueda)}` : S.sincronizado ? 'Sin búsquedas todavía' : 'Sin sincronizar') + (S.online ? '' : ' · sin conexión');
+}
+
 function pintar() {
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
   const enLista = ['nuevas', 'guardadas', 'postule'].includes(S.tab);
@@ -174,7 +187,7 @@ function pintar() {
   $('#vista-fuentes').hidden = S.tab !== 'fuentes';
   $('#vista-ajustes').hidden = S.tab !== 'ajustes';
   $('#filtros').hidden = !enLista;
-  $('#sub').textContent = S.sincronizado ? `Actualizado ${fecha(S.sincronizado)}${S.online ? '' : ' · sin conexión'}` : 'Sin sincronizar';
+  pintarSub();
   $('#aviso-clave').hidden = Boolean(clave.get());
   if (enLista) pintarLista();
   if (S.tab === 'fuentes') pintarFuentes();
@@ -279,9 +292,9 @@ async function pintarFuentes() {
     const filas = u ? Object.entries(u.resumen.fuentes || {}).map(([k, x]) => `<tr><td>${x.ok ? '<span class="ok">●</span>' : '<span class="err">●</span>'}</td><td>${esc(k)}</td><td class="mono r">${x.n}</td></tr>${x.error ? `<tr class="e"><td></td><td colspan="2">${esc(x.error)}</td></tr>` : ''}`).join('') : '';
     v.innerHTML = `<section class="box">
         <h2>Última búsqueda</h2>
-        ${u ? `<p class="mono">${new Date(u.inicio).toLocaleString('es-PE')} · ${u.resumen.segundos ?? '?'} s</p>
+        ${u ? `<p class="mono">${fecha(u.inicio)} · ${new Date(u.inicio).toLocaleDateString('es-PE', { day: '2-digit', month: 'short' })}, ${hora(u.inicio)}</p>${atrasada(u.inicio) ? '<p class="warn">Está atrasada: debería correr cada 3 horas.</p>' : ''}
         <div class="kpis"><div><b>${u.resumen.leidas}</b><span>leídas</span></div><div><b>${u.resumen.candidatas}</b><span>calzan</span></div><div><b>${u.resumen.nuevas}</b><span>nuevas</span></div><div><b>${u.resumen.alertas}</b><span>alertas</span></div></div>
-        <p>IA: ${u.resumen.evaluadas_ia ? `${u.resumen.evaluadas_ia} evaluadas` : u.resumen.ia === false ? '<span class="warn">sin claves en GitHub</span>' : u.resumen.nuevas ? '<span class="warn">no respondió</span>' : 'lista, sin ofertas nuevas que evaluar'} · Telegram: ${esc(u.resumen.telegram || '-')} · Push: ${esc(u.resumen.push || '-')}</p>` : '<p>El buscador todavía no ha corrido.</p>'}
+        <p>IA: ${u.resumen.evaluadas_ia ? `${u.resumen.evaluadas_ia} evaluadas` : u.resumen.ia === false ? '<span class="warn">sin claves en GitHub</span>' : u.resumen.nuevas ? '<span class="warn">no respondió</span>' : 'lista, sin ofertas nuevas que evaluar'} · Avisos: ${u.resumen.alertas ? `Telegram ${esc(u.resumen.telegram || '-')}, push ${esc(u.resumen.push || '-')}` : 'ninguno que enviar'}</p>` : '<p>El buscador todavía no ha corrido.</p>'}
         <p>Telegram: ${tg}</p>
       </section>
       ${u ? `<section class="box"><h2>Fuentes</h2><table class="tb">${filas}</table></section>` : ''}
@@ -502,6 +515,7 @@ async function iniciar() {
   if (o) abrirDetalle(o[1]);
   revisarActualizacion();
   setInterval(() => revisarActualizacion(), 6 * 3600e3);
+  setInterval(pintarSub, 60e3);
   if (!NATIVO && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then((reg) => {
       reg.addEventListener('updatefound', () => {
