@@ -98,6 +98,23 @@ async function ponerEstado(o, estado, nota) {
 }
 
 // ---------- listas ----------
+// Revisa cada oferta con el perfil vigente: si cambias palabras clave o exclusiones en Ajustes,
+// las ofertas viejas que ya no calzan desaparecen de "Nuevas" sin borrar nada.
+const normT = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const tieneT = (texto, termino) => {
+  const x = normT(termino).trim();
+  if (!x) return false;
+  if (x.length <= 4) return new RegExp(`(^|[^a-z0-9])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(texto);
+  return texto.includes(x);
+};
+function calza(o) {
+  const c = S.config || {};
+  const t = normT(o.titulo);
+  if ((c.excluir || []).some((x) => tieneT(t, x))) return false;
+  const terminos = [...(c.fuerte || []), ...(c.medio || [])];
+  return !terminos.length || terminos.some((x) => tieneT(t, x));
+}
+
 function filtradas() {
   const f = S.filtro;
   const q = f.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -108,6 +125,7 @@ function filtradas() {
     if (S.tab === 'guardadas' && est !== 'guardada') return false;
     if (S.tab === 'postule' && est !== 'postule') return false;
     if (S.tab === 'nuevas' && o.puntaje < f.min) return false;
+    if (S.tab === 'nuevas' && est === 'nueva' && !f.verDescartadas && !calza(o)) return false;
     if (f.sector !== 'todas' && o.sector !== f.sector) return false;
     if (q) {
       const t = [o.titulo, o.entidad, o.lugar, o.fuente].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -144,7 +162,7 @@ function pintarLista() {
   const cont = { nuevas: 0, guardadas: 0, postule: 0 };
   for (const o of S.ofertas) {
     const e = estadoDe(o.id);
-    if (e === 'guardada') cont.guardadas++; else if (e === 'postule') cont.postule++; else if (e === 'nueva' && o.puntaje >= S.filtro.min) cont.nuevas++;
+    if (e === 'guardada') cont.guardadas++; else if (e === 'postule') cont.postule++; else if (e === 'nueva' && o.puntaje >= S.filtro.min && calza(o)) cont.nuevas++;
   }
   for (const k of Object.keys(cont)) { const b = $(`[data-tab="${k}"] i`); if (b) b.textContent = cont[k] || ''; }
 }

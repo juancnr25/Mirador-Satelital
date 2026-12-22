@@ -1,5 +1,5 @@
 // Empleos JC — service worker. Sube CACHE en cada despliegue.
-const CACHE = 'empleos-v1.0.0';
+const CACHE = 'empleos-v1.0.1';
 const SHELL = ['./', './index.html', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 

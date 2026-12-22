@@ -11,6 +11,35 @@ GRADLE=android/app/build.gradle
 grep -q 'android.permission.VIBRATE' "$MANIFEST" || \
   sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' "$MANIFEST"
 
+# El WebView de Android agranda el texto según el tamaño de letra del sistema (MIUI lo sube mucho).
+# Fijamos el zoom de texto en 100 % para que la app se vea igual que en el diseño.
+MAIN=$(find "$APP/java" -name MainActivity.java | head -1)
+PKG=$(sed -n 's/^package \(.*\);/\1/p' "$MAIN")
+cat > "$MAIN" <<JAVA
+package $PKG;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().getSettings().setTextZoom(100);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().getSettings().setTextZoom(100);
+        }
+    }
+}
+JAVA
+
 cat >> "$GRADLE" <<'GRADLE'
 
 // --- Empleos JC: firma fija y versión desde el workflow ---
