@@ -120,6 +120,13 @@ if (!SECO) await guardarCorrida(resumen).catch((e) => console.error('No se guard
 // Registro legible en el log de Actions
 console.log('Fuentes:');
 for (const [k, v] of Object.entries(resumen.fuentes)) console.log(`  ${v.ok ? 'OK ' : 'ERR'} ${String(v.n).padStart(3)}  ${k}${v.error ? `  (${v.error})` : ''}`);
+if (iaDisponible() && process.env.PRUEBA_IA === '1') {
+  try {
+    const errs = [];
+    const ev = await evaluar({ titulo: 'Supervisor HSE para Lote 95 – régimen 21x21', entidad: 'Ransa', lugar: 'Iquitos, Loreto', resumen: 'Ingeniero titulado y colegiado, 5 años en SSOMA en hidrocarburos.' }, cfg, errs);
+    console.log(`Prueba IA: ${ev ? ev.puntaje + '/100 vía ' + ev.ia + ' · ' + ev.motivo.slice(0, 120) : 'sin respuesta'}${errs.length ? ' · errores: ' + errs.join(' | ').slice(0, 300) : ''}`);
+  } catch (e) { console.log('Prueba IA falló: ' + e.message); }
+}
 console.log(`Leídas ${resumen.leidas} · candidatas ${resumen.candidatas} · nuevas ${resumen.nuevas} · IA ${resumen.evaluadas_ia} · alertas ${resumen.alertas} · ${resumen.segundos}s`);
 console.log(`Telegram: ${resumen.telegram || '-'} · Push: ${resumen.push || '-'}`);
 for (const o of nuevas.slice(0, 25)) console.log(`  [${String(o.puntaje).padStart(3)}|kw ${String(o.puntaje_kw).padStart(3)}] ${o.titulo} — ${o.entidad || ''} — ${o.lugar || ''}`);

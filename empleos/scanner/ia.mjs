@@ -22,7 +22,7 @@ function mensajeUsuario(perfil, o) {
 }
 
 async function groq(modelo, usuario) {
-  const key = process.env.GROQ_API_KEY;
+  const key = (process.env.GROQ_API_KEY || "").trim();
   if (!key) throw new Error('sin GROQ_API_KEY');
   const cuerpo = {
     model: modelo,
@@ -45,7 +45,7 @@ async function groq(modelo, usuario) {
 }
 
 async function gemini(modelo, usuario) {
-  const key = process.env.GEMINI_API_KEY;
+  const key = (process.env.GEMINI_API_KEY || "").trim();
   if (!key) throw new Error('sin GEMINI_API_KEY');
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
     method: 'POST',

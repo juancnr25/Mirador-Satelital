@@ -8,7 +8,7 @@ export const VAPID_PUBLICA = process.env.VAPID_PUBLIC_KEY || 'BIIuj8MR80dPEz6uxo
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 async function tg(metodo, cuerpo) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
   const r = await fetch(`https://api.telegram.org/bot${token}/${metodo}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -24,7 +24,10 @@ async function tg(metodo, cuerpo) {
 async function chatId(resumen) {
   if (process.env.TELEGRAM_CHAT_ID) return process.env.TELEGRAM_CHAT_ID;
   const guardado = await leerMeta('telegram_chat_id').catch(() => null);
-  const updates = await tg('getUpdates', { limit: 50, allowed_updates: ['message'] }).catch(() => []);
+  const yo = await tg('getMe', {}).catch((e) => ({ error: e.message }));
+  console.log(`Telegram bot: ${yo.username ? '@' + yo.username : 'token rechazado (' + (yo.error || '?') + ')'}`);
+  const updates = await tg('getUpdates', { limit: 50, allowed_updates: ['message'] }).catch((e) => { console.log('getUpdates: ' + e.message); return []; });
+  console.log(`Telegram mensajes pendientes: ${updates.length}`);
   const ultimo = [...updates].reverse().find((u) => u.message?.chat?.id);
   if (ultimo) {
     const id = String(ultimo.message.chat.id);
@@ -75,7 +78,7 @@ export async function avisarTexto(texto, resumen) {
 }
 
 export async function avisarPush(ofertas, resumen) {
-  const privada = process.env.VAPID_PRIVATE_KEY;
+  const privada = (process.env.VAPID_PRIVATE_KEY || "").trim();
   if (!privada) { resumen.push = 'sin VAPID_PRIVATE_KEY'; return; }
   if (!ofertas.length) return;
   webpush.setVapidDetails(APP_URL, VAPID_PUBLICA, privada);

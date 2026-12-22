@@ -47,6 +47,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           DRY_RUN: ${{ inputs.seco && '1' || '0' }}
+          PRUEBA_IA: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: node index.mjs
 
       # GitHub pausa los workflows programados de repos sin actividad en 60 días; esto lo mantiene activo.
