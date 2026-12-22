@@ -7,7 +7,7 @@ import { avisarTelegram, avisarPush, avisarTexto } from './avisos.mjs';
 
 const SECO = process.env.DRY_RUN === '1';
 const inicio = Date.now();
-const resumen = { fuentes: {}, leidas: 0, candidatas: 0, nuevas: 0, evaluadas_ia: 0, alertas: 0, errores: [], seco: SECO };
+const resumen = { ia: iaDisponible(), fuentes: {}, leidas: 0, candidatas: 0, nuevas: 0, evaluadas_ia: 0, alertas: 0, errores: [], seco: SECO };
 
 const cfg = await leerConfig();
 cfg.umbral_alerta ??= 65;

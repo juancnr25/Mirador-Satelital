@@ -281,7 +281,7 @@ async function pintarFuentes() {
         <h2>Última búsqueda</h2>
         ${u ? `<p class="mono">${new Date(u.inicio).toLocaleString('es-PE')} · ${u.resumen.segundos ?? '?'} s</p>
         <div class="kpis"><div><b>${u.resumen.leidas}</b><span>leídas</span></div><div><b>${u.resumen.candidatas}</b><span>calzan</span></div><div><b>${u.resumen.nuevas}</b><span>nuevas</span></div><div><b>${u.resumen.alertas}</b><span>alertas</span></div></div>
-        <p>IA: ${u.resumen.evaluadas_ia ? `${u.resumen.evaluadas_ia} evaluadas` : '<span class="warn">sin evaluar (faltan claves en GitHub)</span>'} · Telegram: ${esc(u.resumen.telegram || '-')} · Push: ${esc(u.resumen.push || '-')}</p>` : '<p>El buscador todavía no ha corrido.</p>'}
+        <p>IA: ${u.resumen.evaluadas_ia ? `${u.resumen.evaluadas_ia} evaluadas` : u.resumen.ia === false ? '<span class="warn">sin claves en GitHub</span>' : u.resumen.nuevas ? '<span class="warn">no respondió</span>' : 'lista, sin ofertas nuevas que evaluar'} · Telegram: ${esc(u.resumen.telegram || '-')} · Push: ${esc(u.resumen.push || '-')}</p>` : '<p>El buscador todavía no ha corrido.</p>'}
         <p>Telegram: ${tg}</p>
       </section>
       ${u ? `<section class="box"><h2>Fuentes</h2><table class="tb">${filas}</table></section>` : ''}
