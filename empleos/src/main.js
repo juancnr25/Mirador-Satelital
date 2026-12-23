@@ -3,7 +3,8 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { api, clave, ultimaVersionApk } from './api.js';
 import { kv, estadosLocal } from './store.js';
-import { analizar, carta, iaLocal } from './ia.js';
+import { analizar, brecha, carta, iaLocal } from './ia.js';
+import { iniciarRuta, sincronizarRuta, pintarRuta, clicRuta, alPlan, brechaLocal, brechaHTML, resumenExpediente } from './ruta.js';
 import { VAPID_PUBLICA, MODELOS_GROQ, MODELOS_GEMINI, VERSION_WEB } from './config.js';
 
 const NATIVO = Capacitor.isNativePlatform();
@@ -81,6 +82,7 @@ async function sincronizar(manual = false) {
           if (!ra || new Date(l.actualizado) > new Date(ra)) await api.guardarEstado(l).catch(() => {});
         }
       } catch { /* clave inválida: los estados quedan locales */ }
+      await sincronizarRuta().catch(() => {});
     }
     S.sincronizado = new Date().toISOString();
     await kv.set('sync', S.sincronizado);
@@ -186,10 +188,12 @@ function pintar() {
   $('#vista-lista').hidden = !enLista;
   $('#vista-fuentes').hidden = S.tab !== 'fuentes';
   $('#vista-ajustes').hidden = S.tab !== 'ajustes';
+  $('#vista-ruta').hidden = S.tab !== 'ruta';
   $('#filtros').hidden = !enLista;
   pintarSub();
   $('#aviso-clave').hidden = Boolean(clave.get());
   if (enLista) pintarLista();
+  if (S.tab === 'ruta' && document.activeElement?.id !== 'plan-t') pintarRuta();
   if (S.tab === 'fuentes') pintarFuentes();
   if (S.tab === 'ajustes') pintarAjustes();
 }
@@ -227,6 +231,7 @@ async function abrirDetalle(id) {
     <label class="lbl">Nota personal</label>
     <textarea id="nota" rows="2" placeholder="Ej.: envié CV el 22/12, contacto RR. HH.">${esc(nota)}</textarea>
     <div class="acc">
+      <button class="btn cyan" data-a="brecha">⇄ Mi brecha</button>
       <button class="btn cyan" data-a="ia">✦ Analizar con IA</button>
       <button class="btn cyan" data-a="carta">✎ Carta de presentación</button>
     </div>
@@ -253,6 +258,16 @@ async function abrirDetalle(id) {
     }
     const out = $('#ia-out', hoja);
     const perfil = S.config.perfil || '';
+    if (a === 'brecha') {
+      out.innerHTML = '<p class="cargando">Comparando con tu expediente…</p>';
+      const texto = await traerDetalle();
+      let r = null, aviso = '';
+      if (iaLocal().groq.key || iaLocal().gemini.key) r = await brecha(o, texto, perfil, resumenExpediente()).catch((err) => { aviso = `La IA falló (${err.message.slice(0, 60)}). `; return null; });
+      const b = brechaHTML(r ? r.requisitos : brechaLocal([o.titulo, o.resumen, texto].join('\n')), r ? r.por : `${aviso}Revisión básica por palabras, sin IA. Confirma con las bases.`, esc);
+      out.innerHTML = b.html;
+      if ($('#al-plan', out)) $('#al-plan', out).onclick = async (ev) => { ev.target.disabled = true; const n = await alPlan(b.acciones, o.titulo); toast(n ? `${n} ${n === 1 ? 'acción agregada' : 'acciones agregadas'} a Ruta › Metas` : 'Ya estaban en tu plan'); };
+      return;
+    }
     out.innerHTML = '<p class="cargando">Consultando a la IA…</p>';
     try {
       if (a === 'ia') {
@@ -270,6 +285,14 @@ async function abrirDetalle(id) {
       out.innerHTML = `<p class="error">${esc(err.message)}</p>`;
     }
   };
+}
+
+function abrirHoja(html) {
+  const h = $('#hoja');
+  h.innerHTML = `<div class="hj"><button class="cerrar" aria-label="Cerrar">✕</button>${html}</div>`;
+  h.classList.add('on');
+  history.pushState({ hoja: 1 }, '');
+  return h;
 }
 
 function cerrarHoja() {
@@ -483,6 +506,7 @@ function eventos() {
   };
   $('#lista').onclick = (e) => { const c = e.target.closest('.card'); if (c) abrirDetalle(c.dataset.id); };
   $('#vista-fuentes').onclick = (e) => { const b = e.target.closest('[data-ext]'); if (b) abrirExterno(b.dataset.ext); };
+  $('#vista-ruta').onclick = (e) => { const b = e.target.closest('[data-ext]'); if (b) abrirExterno(b.dataset.ext); else clicRuta(e); };
   $('#sync').onclick = () => sincronizar(true);
   $('#q').oninput = (e) => { S.filtro.q = e.target.value; pintarLista(); };
   $('#filtros').onclick = (e) => {
@@ -509,6 +533,7 @@ async function iniciar() {
   $('#min').value = String(S.filtro.min);
   eventos();
   await cargarCache().catch(() => {});
+  await iniciarRuta({ $, esc, toast, abrirHoja, cerrarHoja }).catch(() => {});
   pintar();
   await sincronizar();
   const o = location.hash.match(/o=([0-9a-f]+)/);

@@ -5,6 +5,8 @@ Buscador de ofertas de trabajo según el perfil HSE de JC, con alertas en el cel
 - **Buscador** (`scanner/`): corre en GitHub Actions cada 3 horas. Revisa empleos del Estado (convocatoriasdetrabajo.com y perutrabajos.com: SUNAFIL, OEFA, OSINERGMIN y demás), trabajando.pe y las páginas de empresas que agregues en Ajustes. Computrabajo, Bumeran, Indeed y LinkedIn bloquean lectores automáticos: la app trae accesos directos para revisarlas y activar sus alertas propias. Puntúa cada oferta por palabras clave y luego con IA (Groq y Gemini), la guarda en Supabase y avisa por Telegram y push.
 - **App** (`web/` + `src/`): PWA para iPhone en https://juancnr25.github.io/Mirador-Satelital/empleos/ y APK para Android en Releases (`empleos-apk-latest`).
 
+- **Ruta** (`src/ruta.js`, `src/banco.js`): metas con requisitos oficiales, expediente, brecha por oferta y banco de preguntas con repaso SM-2. Se guarda en la tabla `empleos_ruta`, que exige la clave de la app para leer y escribir.
+
 ## Secretos de GitHub (Settings › Secrets and variables › Actions)
 
 | Secreto | Para qué |

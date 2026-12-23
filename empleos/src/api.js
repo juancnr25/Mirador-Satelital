@@ -32,6 +32,8 @@ export const api = {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/empleos_ok`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', 'x-empleos-key': clave.get() }, body: '{}' });
     return r.ok && (await r.json()) === true;
   },
+  ruta: () => rest('empleos_ruta?select=*&limit=1000', { conClave: true }),
+  guardarRuta: (filas) => rest('empleos_ruta?on_conflict=id', { method: 'POST', body: filas, prefer: 'resolution=merge-duplicates,return=minimal', conClave: true }),
   meta: () => rest('empleos_meta?select=clave,valor,actualizado'),
   corridas: () => rest('empleos_runs?select=inicio,resumen&order=id.desc&limit=8'),
   guardarPush: (sub, dispositivo) => rest('empleos_push?on_conflict=endpoint', { method: 'POST', body: [{ endpoint: sub.endpoint, sub, dispositivo }], prefer: 'resolution=merge-duplicates,return=minimal', conClave: true }),

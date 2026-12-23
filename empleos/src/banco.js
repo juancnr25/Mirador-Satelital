@@ -1,0 +1,59 @@
+// Banco de preguntas para SUNAFIL y auditoría del SGSST. Cada una cita su artículo.
+// Revisado en diciembre de 2026 contra los textos actualizados. La primera opción es la correcta; la app las mezcla.
+export const REVISADO = 'diciembre de 2026';
+const L = 'Ley 29783', R = 'D.S. 005-2012-TR', I = 'Ley 28806', A = 'D.S. 014-2013-TR';
+export const BANCO = [
+  ['l1', L, '¿Desde cuántos trabajadores debe el empleador constituir un Comité de SST?', ['20 o más', '10 o más', '50 o más', '100 o más'], 'Art. 29. El comité es paritario: igual número de representantes del empleador y de los trabajadores.'],
+  ['l2', L, 'Una empresa tiene 15 trabajadores. ¿Qué exige la ley en lugar del comité?', ['Un supervisor de SST que nombran los trabajadores', 'Un supervisor de SST que nombra el empleador', 'Un comité reducido de dos miembros', 'Un asesor externo inscrito en el MTPE'], 'Art. 30. En centros con menos de 20 trabajadores, ellos mismos nombran al supervisor.'],
+  ['l3', L, '¿Cuántas capacitaciones en SST al año debe dar el empleador como mínimo?', ['Cuatro', 'Dos', 'Seis', 'Doce'], 'Art. 35.'],
+  ['l4', L, '¿Cada cuánto se actualiza como mínimo la evaluación de riesgos?', ['Una vez al año', 'Cada seis meses', 'Cada dos años', 'Cada tres años'], 'Art. 57. También cuando cambian las condiciones de trabajo o se producen daños.'],
+  ['l5', L, 'En el orden de prioridad de controles, ¿qué va primero?', ['Eliminar los peligros y riesgos en su origen', 'Entregar equipos de protección personal', 'Capacitar a los trabajadores expuestos', 'Señalizar y restringir el área de trabajo'], 'Art. 21. El control colectivo tiene prioridad sobre el individual.'],
+  ['l6', L, '¿Qué lugar ocupa el EPP en el orden de prioridad de controles?', ['El último', 'El primero', 'El segundo, después de eliminar', 'El mismo que los controles técnicos'], 'Art. 21, literal e): en último caso.'],
+  ['l7', L, '¿Quién asume el costo del equipo de protección personal?', ['El empleador, en su totalidad', 'El trabajador, si lo pierde o lo daña', 'El empleador y el trabajador por mitades', 'La aseguradora del SCTR'], 'Art. 60. El empleador además verifica su uso efectivo.'],
+  ['l8', L, 'Hay peligro inminente que constituye un riesgo importante. ¿Qué dice la ley?', ['Los trabajadores pueden parar y salir del lugar', 'Los trabajadores esperan la orden del supervisor', 'Solo el comité puede ordenar la paralización', 'Solo el inspector puede ordenar la paralización'], 'Art. 63. No se reanuda hasta que el riesgo se reduzca o controle.'],
+  ['l9', L, 'En obras con contratistas, ¿quién garantiza la SST de todo el personal del centro de labores?', ['La empresa principal, con responsabilidad solidaria', 'Cada contratista, sin participación de la principal', 'El comité de la contratista más grande', 'La aseguradora de cada contratista'], 'Art. 68. La principal también verifica los seguros de los contratistas.'],
+  ['l10', L, '¿Desde cuántos trabajadores se exige el Reglamento Interno de SST?', ['20 o más', '10 o más', '25 o más', '50 o más'], 'Art. 34 de la ley y art. 74 del reglamento.'],
+  ['l11', L, 'Según la ley, ¿por cuánto tiempo se archiva el registro de accidentes e incidentes peligrosos?', ['10 años', '5 años', '3 años', '20 años'], 'Art. 87. El reglamento (art. 35) fija el mismo plazo.'],
+  ['l12', L, '¿Con qué frecuencia se hacen los exámenes médicos ocupacionales en actividades que no son de alto riesgo?', ['Cada dos años', 'Cada año', 'Cada tres años', 'Solo al ingreso'], 'Art. 49. En alto riesgo se hacen antes, durante y al término de la relación laboral.'],
+  ['l13', L, '¿Qué principio obliga a preferir lo constatado en la realidad cuando los documentos dicen otra cosa?', ['Primacía de la realidad', 'Gestión integral', 'Prevención', 'Consulta y participación'], 'Título preliminar, principio VIII.'],
+  ['l14', L, '¿Cuántos principios tiene el título preliminar de la Ley 29783?', ['Nueve', 'Siete', 'Diez', 'Doce'], 'Prevención, responsabilidad, cooperación, información y capacitación, gestión integral, atención integral de la salud, consulta y participación, primacía de la realidad y protección.'],
+  ['r1', R, '¿En qué plazo notifica el empleador un accidente mortal al MTPE?', ['24 horas', '48 horas', '5 días hábiles', '10 días hábiles'], 'Art. 110.'],
+  ['r2', R, '¿En qué plazo notifica el empleador un incidente peligroso?', ['24 horas', '72 horas', '5 días hábiles', 'Hasta fin de mes'], 'Art. 110. Es el mismo plazo que el accidente mortal.'],
+  ['r3', R, 'Un accidente no mortal llega a un centro médico. ¿Quién lo notifica y hasta cuándo?', ['El centro médico, hasta el último día hábil del mes siguiente', 'El empleador, dentro de las 24 horas siguientes', 'El trabajador, dentro de los 5 días hábiles', 'El comité, en su siguiente reunión ordinaria'], 'Art. 110.'],
+  ['r4', R, '¿En qué plazo notifica el centro médico una enfermedad ocupacional?', ['5 días hábiles desde que conoce el diagnóstico', '24 horas desde que conoce el diagnóstico', '10 días hábiles desde el inicio de síntomas', 'Hasta el último día hábil del mes siguiente'], 'Art. 110.'],
+  ['r5', R, '¿Por cuánto tiempo se conserva el registro de enfermedades ocupacionales?', ['20 años', '10 años', '5 años', '15 años'], 'Art. 35.'],
+  ['r6', R, '¿Por cuánto tiempo se conserva el registro de inspecciones internas?', ['5 años', '10 años', '2 años', '20 años'], 'Art. 35. Entra en "los demás registros".'],
+  ['r7', R, 'Por acuerdo de partes, ¿entre cuántos miembros puede tener el comité?', ['Entre 4 y 12', 'Entre 2 y 10', 'Entre 6 y 14', 'Entre 5 y 15'], 'Art. 43. Sin acuerdo y con más de 100 trabajadores, el mínimo es 6.'],
+  ['r8', R, '¿Cada cuánto se reúne el comité de forma ordinaria?', ['Una vez al mes', 'Cada 15 días', 'Cada dos meses', 'Cada trimestre'], 'Art. 68. Se reúne de forma extraordinaria si ocurre un accidente mortal, entre otros casos.'],
+  ['r9', R, '¿Cuál es el quórum del comité?', ['La mitad más uno de sus integrantes', 'Un tercio de sus integrantes', 'Dos tercios de sus integrantes', 'La totalidad de sus integrantes'], 'Art. 69. Sin quórum, se cita de nuevo dentro de 8 días y sesiona con quienes asistan.'],
+  ['r10', R, '¿Cuánto dura el mandato de los representantes de los trabajadores ante el comité?', ['De 1 a 2 años', 'De 2 a 4 años', '6 meses, renovables', 'Lo que decida el empleador'], 'Art. 62. El plazo de los representantes del empleador lo fija el empleador.'],
+  ['r11', R, '¿Cuándo se dicta la capacitación en SST y quién la paga?', ['Dentro de la jornada y sin costo para el trabajador', 'Fuera de la jornada y sin costo para el trabajador', 'Dentro de la jornada y con costo compartido', 'Fuera de la jornada, pagada como sobretiempo'], 'Art. 28.'],
+  ['r12', R, '¿Cuál de estos documentos debe estar en un lugar visible, según el reglamento?', ['La política y objetivos de SST', 'El registro de exámenes médicos', 'El registro de auditorías', 'El registro de estadísticas'], 'Art. 32. También la identificación de peligros y evaluación de riesgos con sus controles.'],
+  ['r13', R, '¿Qué edad mínima se exige para integrar el comité?', ['18 años', '21 años', '25 años', '16 años'], 'Art. 47. Además, ser trabajador del empleador.'],
+  ['i1', I, '¿Cuándo puede ingresar un inspector a un centro de trabajo sujeto a inspección?', ['A cualquier hora y sin previo aviso', 'En horario de oficina y con aviso de 24 horas', 'A cualquier hora y con orden judicial', 'En horario de trabajo y con cita previa'], 'Art. 5. Si el centro coincide con un domicilio, necesita consentimiento o autorización judicial.'],
+  ['i2', I, 'Como regla general, ¿cuánto duran como máximo las actuaciones de investigación?', ['30 días hábiles', '15 días hábiles', '60 días calendario', '90 días calendario'], 'Art. 13.'],
+  ['i3', I, 'El inspector detecta riesgo grave e inminente. ¿Qué medida puede ordenar?', ['Paralizar o prohibir los trabajos de inmediato', 'Multar en el acto al responsable del área', 'Despedir al supervisor responsable', 'Clausurar de forma definitiva la empresa'], 'Art. 15.'],
+  ['i4', I, 'Durante una paralización ordenada por el inspector, ¿qué pasa con las remuneraciones?', ['Los trabajadores las siguen percibiendo', 'Se suspenden hasta reanudar labores', 'Se pagan a la mitad', 'Las paga SUNAFIL'], 'Art. 15.'],
+  ['i5', I, '¿Qué valor tienen los hechos que el inspector constata en un acta de infracción?', ['Se presumen ciertos, salvo prueba en contrario', 'Son indicios que SUNAFIL debe probar', 'Son definitivos y no admiten prueba', 'Valen solo si el empleador firma el acta'], 'Art. 16.'],
+  ['i6', I, '¿Cuál es la multa máxima por una infracción muy grave?', ['200 UIT', '100 UIT', '50 UIT', '300 UIT'], 'Art. 39. Graves: 100 UIT. Leves: 50 UIT.'],
+  ['i7', I, '¿Cuál es el tope de la multa por el total de infracciones detectadas?', ['300 UIT', '200 UIT', '500 UIT', '400 UIT'], 'Art. 39, numeral 39.2.'],
+  ['i8', I, '¿Se puede impugnar una medida inspectiva de requerimiento?', ['No, aunque hay defensa en el procedimiento sancionador', 'Sí, dentro de 5 días hábiles ante el inspector', 'Sí, dentro de 15 días hábiles ante SUNAFIL', 'Sí, pero solo ante el Poder Judicial'], 'Art. 14.'],
+  ['i9', I, 'En vigilancia y control, ¿qué materias atiende el inspector auxiliar?', ['Las que no revisten complejidad', 'Las de accidentes mortales', 'Las de trabajo forzoso', 'Las de libertad sindical'], 'Art. 6. SUNAFIL define los criterios de complejidad.'],
+  ['i10', I, 'La empresa citada por el inspector no asiste a la diligencia. ¿Qué configura?', ['Una infracción a la labor inspectiva', 'Una falta que se corrige con carta', 'Un delito de desobediencia automático', 'Nada, si envía sus descargos después'], 'Art. 36. También lo son la negativa a la inspección y el abandono de la diligencia.'],
+  ['a1', A, '¿Cada cuánto audita su sistema un empleador con actividades de alto riesgo?', ['Cada dos años', 'Cada año', 'Cada tres años', 'Cada cuatro años'], 'Art. 15.'],
+  ['a2', A, '¿Cada cuánto audita su sistema un empleador que no realiza actividades de riesgo?', ['Cada tres años', 'Cada dos años', 'Cada cinco años', 'Cada año'], 'Art. 15. Con hasta diez trabajadores y sin alto riesgo, solo si la inspección lo ordena.'],
+  ['a3', A, '¿Cuántos años de actividad auditora pide el registro de auditores?', ['Cuatro, y dos de ellos en SST o sistemas integrados', 'Dos, y uno de ellos en SST o sistemas integrados', 'Cinco, todos en SST o sistemas integrados', 'Tres, sin exigir una especialidad'], 'Art. 5, numeral 5.8.'],
+  ['a4', A, '¿Cuántas horas de trabajo de campo en auditoría exige el registro?', ['160 como mínimo', '80 como mínimo', '120 como mínimo', '300 como mínimo'], 'Art. 5, numeral 5.8.'],
+  ['a5', A, '¿Cuándo se renueva por primera vez el registro de auditor?', ['A los dos años', 'Al año', 'A los cuatro años', 'A los cinco años'], 'Art. 9. Después, cada cuatro años.'],
+  ['a6', A, '¿En qué plazo evalúa la autoridad la solicitud de registro?', ['30 días calendario', '15 días hábiles', '60 días calendario', '7 días hábiles'], 'Art. 6.'],
+].map(([id, norma, q, ops, exp]) => ({ id, norma, q, ops, exp }));
+
+// Repaso espaciado SM-2. calidad: 1 fallé, 3 me costó, 4 bien, 5 fácil.
+export function sm2(p = {}, calidad, hoy) {
+  let { n = 0, int = 0, ef = 2.5, vistas = 0, fallas = 0 } = p;
+  ef = Math.max(1.3, ef + (0.1 - (5 - calidad) * (0.08 + (5 - calidad) * 0.02)));
+  if (calidad < 3) { n = 0; int = 1; fallas++; } else { n++; int = n === 1 ? 1 : n === 2 ? 6 : Math.round(int * ef); }
+  const d = new Date(`${hoy}T12:00:00`); d.setDate(d.getDate() + int);
+  return { n, int, ef: Math.round(ef * 100) / 100, vistas: vistas + 1, fallas, vence: fechaLocal(d) };
+}
+export const fechaLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

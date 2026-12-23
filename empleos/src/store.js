@@ -4,11 +4,12 @@ let dbp;
 
 function abrir() {
   dbp ??= new Promise((ok, mal) => {
-    const r = indexedDB.open(DB, 1);
+    const r = indexedDB.open(DB, 2);
     r.onupgradeneeded = () => {
       const d = r.result;
       if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
       if (!d.objectStoreNames.contains('estados')) d.createObjectStore('estados', { keyPath: 'oferta_id' });
+      if (!d.objectStoreNames.contains('ruta')) d.createObjectStore('ruta', { keyPath: 'id' });
     };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => mal(r.error);
@@ -36,4 +37,9 @@ export const estadosLocal = {
   todos: () => tx('estados', 'readonly', (s) => s.getAll()),
   guardar: (e) => tx('estados', 'readwrite', (s) => s.put(e)),
   borrar: (id) => tx('estados', 'readwrite', (s) => s.delete(id)),
+};
+
+export const rutaLocal = {
+  todos: () => tx('ruta', 'readonly', (s) => s.getAll()),
+  guardar: (r) => tx('ruta', 'readwrite', (s) => s.put(r)),
 };
