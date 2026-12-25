@@ -18,7 +18,7 @@ class CDP:
                     if l: s.ws=create_connection(l[0]['webSocketDebuggerUrl'],timeout=30,suppress_origin=True); s.n=0; return
                 except Exception: pass
             time.sleep(1)
-        raise SystemExit('No se pudo conectar al WebView')
+        print('  pid:',sh('shell','pidof',P),'| foco:',re.findall(r'ResumedActivity: .*',sh('shell','dumpsys','activity','activities'))[:1]); print(sh('logcat','-b','crash','-d')[-2500:]); print(sh('shell','dumpsys','activity','exit-info',P)[:1800]); raise SystemExit('No se pudo conectar al WebView')
     def cmd(s,m,**p):
         s.n+=1; s.ws.send(json.dumps({'id':s.n,'method':m,'params':p}))
         while True:
@@ -82,11 +82,12 @@ def fila(t): return c.js('(()=>{const e=[...document.querySelectorAll("#v-oferta
 sh('shell','input','keyevent','4'); time.sleep(1); T('atrás desde Ofertas vuelve a Hoy',c.js('!document.querySelector("#v-hoy").hidden')); c.js('document.querySelector("[data-tab=ofertas]").click()'); time.sleep(1)
 s=re.search(r'statusBars.*?frame=\[0,0\]\[\d+,(\d+)\]',sh('shell','dumpsys','window'))
 off=int(c.js('Math.round((screen.height-innerHeight)*devicePixelRatio)') or 0)
+sh('shell','uiautomator','dump','/sdcard/u.xml'); wv=re.search(r'class="android.webkit.WebView"[^>]*bounds="\[\d+,(\d+)\]',sh('shell','cat','/sdcard/u.xml')); TOPE=int(wv.group(1)) if wv else 0; print('  WebView empieza en',TOPE)
 def desliza(t,der):
     r=fila(t)
     if not r: return False
     # Si el WebView no llega arriba, se suma la barra de estado.
-    base=int(s.group(1)) if s and off>0 else 0
+    base=TOPE
     y=int(r[1]+base+r[3]/2); x1,x2=(int(r[2]*.35),int(r[2]*.9)) if der else (int(r[2]*.8),int(r[2]*.2))
     sh('shell','input','swipe',str(x1),str(y),str(x2),str(y),'350'); time.sleep(1.6); return fila(t) is None or c.js('[...document.querySelectorAll("details .desl")].some(x=>x.innerText.includes("%s"))'%t)
 T('deslizar con el dedo guarda',desliza('HSE tres',True),f'off={off}')
