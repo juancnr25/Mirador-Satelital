@@ -284,7 +284,8 @@ function abrirHoja(html, acciones = '') {
   h.innerHTML = `<div class="hj"><div class="barra-h"><button class="redondo cerrar" aria-label="Cerrar">${ico('x')}</button><span></span>${acciones}</div>${html}</div>`;
   h.classList.add('on');
   document.body.classList.add('fija');
-  if (!ya) history.pushState({ hoja: 1 }, '');
+  // En el APK el botón atrás se maneja aparte: Android descarta entradas del historial creadas sin un toque (al abrir desde una notificación).
+  if (!ya && !NATIVO) history.pushState({ hoja: 1 }, '');
   h.onclick = (e) => { if (e.target === h || e.target.closest('.cerrar')) cerrarHoja(); };
   return h;
 }
@@ -295,6 +296,7 @@ function cerrarHoja() {
   if (history.state?.hoja) history.back();
 }
 window.addEventListener('popstate', () => { if (!history.state?.hoja && $('#hoja').classList.contains('on')) ocultarHoja(); });
+if (NATIVO) App.addListener('backButton', () => { if ($('#hoja').classList.contains('on')) cerrarHoja(); else if (S.tab !== 'hoy') ir('hoy'); else App.minimizeApp(); });
 const agregar = (t = '') => abrirAgregar({ abrirHoja, cerrarHoja, toast, config: () => S.config, abrir: abrirDetalle, alGuardar: async (o) => { if (!oferta(o.id)) S.ofertas.unshift(o); await kv.set('ofertas', S.ofertas); await ponerEtapa(o.id, 'por'); marcarVista(o.id); pintar(); toast(`Agregada con calce ${o.puntaje}`); setTimeout(() => abrirDetalle(o.id), 300); } }, t);
 
 function abrirDia(f) {

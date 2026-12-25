@@ -42,7 +42,11 @@ STUB='const _f=window.fetch;window.fetch=(u,o)=>{u=String(u.url||u);if(!u.includ
 def abrir(*extra):
     sh('shell','am','start','-W','-n',f'{P}/.MainActivity',*extra); return CDP()
 def simulada():
-    c=CDP(); c.cmd('Page.enable'); c.cmd('Page.addScriptToEvaluateOnNewDocument',source=STUB); c.cmd('Page.reload'); time.sleep(2); return c
+    for _ in range(3):
+        try:
+            c=CDP(); c.cmd('Page.enable'); c.cmd('Page.addScriptToEvaluateOnNewDocument',source=STUB); c.cmd('Page.reload'); time.sleep(3); c.js('1'); return c
+        except Exception as e: print('  nota: reconecto',type(e).__name__); time.sleep(2)
+    raise SystemExit('sin depuración')
 
 print(sh('install','-r','-g','app.apk',t=180)); sh('shell','input','keyevent','82')
 c=abrir(); T('la app abre en Android 14',c.espera('document.querySelector(".titular")?.innerText'))
@@ -71,11 +75,11 @@ if 'Cierra hoy' in v:
     else: T('notificación visible en la barra',False)
 
 # botón atrás y gestos con el dedo
-c.js('document.querySelector("#hoja.on")||document.querySelector(".mejor h3").click()'); time.sleep(1); sh('shell','input','keyevent','4'); time.sleep(1.5)
+c.js('document.querySelector("#hoja.on")||document.querySelector(".mejor h3").click()'); time.sleep(1); T('el detalle está abierto antes de volver',bool(c.espera('document.querySelector("#hoja.on h2")?.innerText',6))); sh('shell','input','keyevent','4'); time.sleep(1.5)
 T('atrás cierra la hoja y no la app',c.js('!document.querySelector("#hoja.on")') and P in sh('shell','dumpsys','activity','activities').split('ResumedActivity')[-1][:300])
 c.js('document.querySelector("[data-tab=ofertas]").click()'); time.sleep(1)
 def fila(t): return c.js('(()=>{const e=[...document.querySelectorAll("#v-ofertas .desl")].find(x=>x.innerText.includes("%s"));if(!e)return null;const r=e.getBoundingClientRect(),d=devicePixelRatio;return [r.x*d,r.y*d,r.width*d,r.height*d]})()'%t)
-top=int(c.js('0') or 0)
+sh('shell','input','keyevent','4'); time.sleep(1); T('atrás desde Ofertas vuelve a Hoy',c.js('!document.querySelector("#v-hoy").hidden')); c.js('document.querySelector("[data-tab=ofertas]").click()'); time.sleep(1)
 s=re.search(r'statusBars.*?frame=\[0,0\]\[\d+,(\d+)\]',sh('shell','dumpsys','window'))
 off=int(c.js('Math.round((screen.height-innerHeight)*devicePixelRatio)') or 0)
 def desliza(t,der):
@@ -95,6 +99,10 @@ sh('shell','am','start','-a','android.intent.action.SEND','-t','text/plain','--e
 sh('shell','am','force-stop',P); time.sleep(2); sh('shell','am','start','-W','-a','android.intent.action.SEND','-t','text/plain','--es','android.intent.extra.TEXT',tx,'-n',f'{P}/.MainActivity'); c=CDP()
 T('compartir con la app cerrada',c.espera('document.querySelector("#a-titulo")?.value')=='Jefe HSE para Lote 95',c.js('document.querySelector("#a-titulo")?.value'))
 sh('shell','am','force-stop',P); time.sleep(2); c=abrir(); time.sleep(2); T('al abrir normal no repite lo compartido',c.js('!document.querySelector("#a-url")'))
-c=simulada(); c.espera('document.querySelector(".mejor h3")'); c.js('document.querySelector(".mejor h3").click()'); time.sleep(1); c.js('document.querySelector("[data-a=abrir]").click()'); time.sleep(4)
+c=CDP(); c.js('location.reload()'); time.sleep(3); c=simulada(); c.espera('document.querySelector(".mejor h3")'); c.js('document.querySelector(".mejor h3").click()'); time.sleep(1); 
+try: c.js('document.querySelector("[data-a=abrir]").click()')
+except Exception as e: print('  nota: se cortó la depuración al salir',type(e).__name__)
+time.sleep(4)
 res=sh('shell','dumpsys','activity','activities'); T('el aviso abre en el navegador, fuera de la app',P not in re.findall(r'ResumedActivity: .*',res)[0],re.findall(r'ResumedActivity: .*',res)[:1])
+T('la app sigue viva',bool(sh('shell','pidof',P).strip())); print(sh('logcat','-d','-s','AndroidRuntime:E')[-900:])
 print(f'RESULTADO {ok} bien, {len(mal)} mal: {mal}')
