@@ -77,6 +77,9 @@ export function aPublicado(s, hoy = hoyLima()) {
 }
 
 // ---------- puntaje ----------
+// Cargo de tu nivel + tu área en el mismo título: "Supervisor ambiental", "Jefe de seguridad y salud".
+const RE_ROL = /\b(supervisor|coordinador|jefe|jefatura|especialista|ingenier|inspector|auditor|gestor|fiscalizador|lider|superintendente|residente)/;
+const RE_AREA = /\b(hse|hseq|hsse|ehs|ssoma|ssomac|ssma|sst|sso|sig|ambiental|medio ambiente|seguridad (industrial|y salud|de procesos|ocupacional)|salud ocupacional|prevencion de riesgos)\b/;
 const RE_REGIMEN = /\b(4|5|6|7|8|9|10|14|15|20|21|22|28|30|42)\s*(x|×|\*|por)\s*(\d{1,2})\b/;
 
 export function puntuar(o, cfg = {}) {
@@ -102,8 +105,11 @@ export function puntuar(o, cfg = {}) {
   s += Math.min(20, fR.length * 7);
   s += Math.min(24, mT.length * 8);
   s += Math.min(9, mR.length * 3);
-  if (carrera === 'directa') s += 32;
+  // Si el título ya nombra la carrera, no se cuenta dos veces: "Ingeniero Químico" solo suele ser laboratorio o producción.
+  if (carrera === 'directa') s += fT.length && fT.every((x) => /quimic/.test(x)) ? 8 : 32;
   else if (carrera === 'afin') s += 12;
+
+  if (RE_ROL.test(titulo) && RE_AREA.test(titulo)) s += 14;
 
   const razones = [];
   if (carrera === 'directa') razones.push('pide tu carrera');
@@ -124,4 +130,11 @@ export function huella(o) {
   const p = (s, n) => norm(s).replace(/\b(s\.?a\.?c?\.?|e\.?i\.?r\.?l\.?|s\.?r\.?l\.?|peru|del|de|la|el|en|para|y)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, n).join(' ');
   const ent = p(o.entidad, 2);
   return ent ? `${p(o.titulo, 8)}|${ent}|${p(String(o.lugar || '').split(',')[0], 2)}` : '';
+}
+
+// Identidad de un aviso por su enlace. La mayoría la lleva en la ruta; talent.com y otros, en ?id=.
+export function claveUrl(url) {
+  const [base, q = ''] = String(url).split('#')[0].split('?');
+  const id = q.match(/(?:^|&)(id|jobid|jk|currentjobid)=([\w-]+)/i);
+  return (base.replace(/\/+$/, '') + (id ? `?id=${id[2]}` : '')).toLowerCase();
 }

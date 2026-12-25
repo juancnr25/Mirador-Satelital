@@ -91,7 +91,7 @@ const totalPrevio = await contarOfertas();
 const primeraVez = totalPrevio === 0;
 
 // ---------- 3. Leer cada aviso y evaluarlo con IA ----------
-const maxIA = Math.max(0, Number(cfg.ia?.max_por_corrida ?? 25));
+const maxIA = Math.min(SECO ? 8 : 60, Math.max(0, Number(cfg.ia?.max_por_corrida ?? 25)));
 const conIA = iaDisponible() && maxIA > 0;
 let intentos = 0;
 for (const o of nuevas) {
@@ -174,6 +174,8 @@ console.log(`Leídas ${resumen.leidas} · candidatas ${resumen.candidatas} · re
 console.log(`Telegram: ${resumen.telegram || '-'} · Push: ${resumen.push || '-'}`);
 for (const o of nuevas.slice(0, 60)) console.log(`  [${String(o.puntaje ?? 0).padStart(3)}|kw ${String(o.puntaje_kw).padStart(3)}]${o.cerrada ? ' CERRADA' : o.pendiente ? ' PENDIENTE' : ''} ${o.titulo} — ${o.entidad || '?'} — ${o.lugar || '?'} — cierra ${o.cierre || '?'} — pub ${o.publicado || '?'} (${o.fuente}) ${o.razon || ''}`);
 if (SECO) {
+  console.log('Lo que leyó la IA:');
+  for (const o of nuevas.filter((x) => x.ia).slice(0, 8)) console.log(`  ${o.puntaje} ${o.titulo.slice(0, 60)} | ${(o.detalle || '').length} caracteres | ${(o.detalle || '').replace(/\s+/g, ' ').slice(0, 220)}`);
   console.log('Quedaron cerca (no pasan el umbral):');
   for (const o of [...porId.values()].filter((x) => x.puntaje_kw < cfg.umbral_guardar && x.puntaje_kw > 14).sort((a, b) => b.puntaje_kw - a.puntaje_kw).slice(0, 25)) console.log(`  kw ${String(o.puntaje_kw).padStart(3)} | ${o.titulo} — ${o.entidad || ''} — ${o.lugar || ''} | ${o.razon} | ${(o.resumen || '').slice(0, 110)}`);
 }
