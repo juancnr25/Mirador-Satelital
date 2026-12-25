@@ -3,7 +3,7 @@ name: Compilar APK Empleos JC
 on:
   push:
     branches: [main]
-    paths: ['empleos/**', '!empleos/scanner/**', '.github/workflows/empleos-apk.yml']
+    paths: ['empleos/**', '!empleos/scanner/**', 'empleos/scanner/puntaje.mjs', '.github/workflows/empleos-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
     env:
       KS_PASS: ${{ secrets.EMPLEOS_KEYSTORE_PASS }}
       VERSION_CODE: ${{ github.run_number }}
-      VERSION_NAME: 1.0.${{ github.run_number }}
+      VERSION_NAME: 2.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
