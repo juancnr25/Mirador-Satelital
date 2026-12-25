@@ -1,11 +1,19 @@
 // Acceso a Supabase por REST con la clave publicable. Las reglas RLS limitan lo que puede hacer.
+import { createHash } from 'node:crypto';
+
 export const SUPABASE_URL = process.env.SUPABASE_URL || 'https://ogtulnjjvqhnbirpbozc.supabase.co';
 export const SUPABASE_KEY = process.env.SUPABASE_KEY || 'sb_publishable_skyLtCcjbkWt6Ngs29875A_fux44WVb';
+
+// Identidad del buscador: se deriva de un secreto que ya existe en GitHub, así no hay que crear otro.
+// Solo tiene efecto si su huella está registrada en empleos_clave; mientras tanto la base la ignora.
+const secreto = (process.env.VAPID_PRIVATE_KEY || '').trim();
+const sha = (s) => createHash('sha256').update(s).digest('hex');
+const ROBOT = secreto ? sha(`empleos-robot:${secreto}`) : '';
 
 async function rest(path, { method = 'GET', body, headers = {} } = {}) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method,
-    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...headers },
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(ROBOT ? { 'x-empleos-key': ROBOT } : {}), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(30000),
   });
@@ -27,6 +35,12 @@ export async function idsExistentes(ids) {
     for (const f of filas) vistos.add(f.id);
   }
   return vistos;
+}
+
+// Ofertas recientes, para no repetir la misma vacante publicada en otro portal.
+export async function recientes(dias = 45) {
+  const desde = new Date(Date.now() - dias * 864e5).toISOString();
+  return (await rest(`empleos_ofertas?select=titulo,entidad,lugar&encontrado=gte.${desde}&limit=1000`)) || [];
 }
 
 export async function contarOfertas() {

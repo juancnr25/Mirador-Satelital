@@ -9,10 +9,6 @@ on:
         description: 'Solo probar (no guarda ni avisa)'
         type: boolean
         default: false
-      sondeo:
-        description: 'Sondeo de fuentes'
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths: ['empleos/scanner/**', '.github/workflows/empleos-scan.yml']
@@ -52,7 +48,7 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           DRY_RUN: ${{ inputs.seco && '1' || '0' }}
           PRUEBA_IA: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
-        run: node ${{ inputs.sondeo && 'sondeo.mjs' || 'index.mjs' }}
+        run: node index.mjs
 
       # GitHub pausa los workflows programados de repos sin actividad en 60 días; esto lo mantiene activo.
       - name: Mantener activa la búsqueda programada
