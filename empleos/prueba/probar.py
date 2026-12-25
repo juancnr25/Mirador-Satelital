@@ -35,6 +35,10 @@ class CDP:
             if v and not str(v).startswith('ERR'): return v
             time.sleep(.4)
         return None
+import sys
+def motivo(*a):
+    sys.__excepthook__(*a); print('  pid:',sh('shell','pidof',P)); print('CRASH',sh('logcat','-b','crash','-d')[-2500:]); print('SALIDAS',sh('shell','dumpsys','activity','exit-info',P)[:2600]); print('AM',''.join(l+'\n' for l in sh('logcat','-d').splitlines() if P in l and re.search(r'Kill|died|ANR|crash|Force|lowmem',l))[-2500:])
+sys.excepthook=motivo
 f=lambda n:(dt.date.today()+dt.timedelta(days=n)).isoformat()
 ahora=dt.datetime.now(dt.timezone.utc).isoformat()
 OF=[dict(id=('%024x'%(i+1)),titulo=t,entidad='Empresa',lugar='Iquitos, Loreto',puntaje=p,puntaje_kw=60,cierre=f(5+i),sector='privado',fuente='prueba',encontrado=ahora,motivo='',faltantes=None,sueldo=None,contrato=None,publicado=None,url='https://example.com/oferta',resumen='',ia='') for i,(t,p) in enumerate([('Supervisor HSE uno',88),('Supervisor HSE dos',77),('Supervisor HSE tres',72)])]
@@ -90,7 +94,10 @@ def desliza(t,der):
     base=TOPE
     y=int(r[1]+base+r[3]/2); x1,x2=(int(r[2]*.35),int(r[2]*.9)) if der else (int(r[2]*.8),int(r[2]*.2))
     sh('shell','input','swipe',str(x1),str(y),str(x2),str(y),'350'); time.sleep(1.6); return fila(t) is None or c.js('[...document.querySelectorAll("details .desl")].some(x=>x.innerText.includes("%s"))'%t)
+c.js('window.__ev=[];for(const k of ["pointerdown","pointermove","pointerup","pointercancel"])document.addEventListener(k,e=>__ev.push([k.slice(7),Math.round(e.clientX),Math.round(e.clientY),e.target.className?.baseVal??e.target.className]),true);1')
+print('  filas',[fila(x) for x in ('uno','dos','tres')])
 T('deslizar con el dedo guarda',desliza('HSE tres',True),f'off={off}')
+print('  eventos',json.dumps(c.js('__ev.slice(0,4).concat(__ev.slice(-3))')))
 T('deslizar con el dedo descarta',desliza('HSE dos',False))
 sh('shell','input','swipe','500','1500','500','700','300'); time.sleep(1); T('subir la lista no guarda ni abre nada',fila('HSE uno') is not None and c.js('!document.querySelector("#hoja.on")'))
 
