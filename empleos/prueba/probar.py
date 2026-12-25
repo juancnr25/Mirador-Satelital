@@ -49,7 +49,7 @@ def simulada():
     for _ in range(3):
         try:
             c=CDP(); c.cmd('Page.enable'); c.cmd('Page.addScriptToEvaluateOnNewDocument',source=STUB); c.cmd('Page.reload'); time.sleep(3); c.js('1'); return c
-        except Exception as e: print('  nota: reconecto',type(e).__name__); time.sleep(2)
+        except Exception as e: print('  nota: Android cerró el proceso, se reabre',type(e).__name__); time.sleep(3); sh('shell','am','start','-W','-n',f'{P}/.MainActivity')
     raise SystemExit('sin depuración')
 
 print(sh('install','-r','-g','app.apk',t=180)); sh('shell','input','keyevent','82')

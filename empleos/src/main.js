@@ -610,7 +610,9 @@ function gestos(raiz) {
   });
   const fin = (e) => {
     if (!g || e.pointerId !== g.id) return;
-    const { c, of, dx, va } = g; g = null;
+    const { c, of, va } = g;
+    // Con el teléfono lento faltan movimientos intermedios: manda el punto donde se suelta el dedo.
+    const dx = e.type === 'pointerup' ? e.clientX - g.x : g.dx; g = null;
     if (!va) return;
     c.dataset.movio = '1'; setTimeout(() => delete c.dataset.movio, 350);
     of.classList.add('suelta');
