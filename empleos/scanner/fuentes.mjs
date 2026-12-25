@@ -1,7 +1,7 @@
 // Lectores de cada fuente. Cada uno devuelve ofertas con la misma forma:
 // { fuente, sector, titulo, entidad, lugar, sueldo, contrato, cierre, publicado, url, resumen }
 import { createHash } from 'node:crypto';
-import { aFecha, aPublicado } from './puntaje.mjs';
+import { aFecha, aPublicado, claveUrl } from './puntaje.mjs';
 
 // Se identifica tal cual es. Si un sitio bloquea lectores automáticos, se respeta y se reporta.
 const UA = 'Mozilla/5.0 (compatible; EmpleosJC/1.0; buscador personal; +https://github.com/juancnr25/Mirador-Satelital)';
@@ -78,11 +78,7 @@ export function lineas(html) {
 }
 
 export function idDe(url) {
-  // La mayoría identifica la oferta en la ruta; talent.com la lleva en ?id=, y sin eso todas serían la misma.
-  const [base, q = ''] = url.split('#')[0].split('?');
-  const id = q.match(/(?:^|&)(id|jobid|jk|currentjobid)=([\w-]+)/i);
-  const u = (base.replace(/\/+$/, '') + (id ? `?id=${id[2]}` : '')).toLowerCase();
-  return createHash('sha1').update(u).digest('hex').slice(0, 24);
+  return createHash('sha1').update(claveUrl(url)).digest('hex').slice(0, 24);
 }
 
 function bloques(html, etiqueta = 'article') {
@@ -160,7 +156,7 @@ export function leerRSS(xml, { fuente, sector = 'privado', entidad = '', acepta 
   for (const it of xml.split(/<item\b/i).slice(1)) {
     const url = campo(it, 'link') || campo(it, 'guid');
     const titulo = texto(campo(it, 'title'));
-    if (!/^https?:/.test(url) || titulo.length < 4 || !acepta(url, it)) continue;
+    if (!/^https?:/.test(url) || titulo.length < 4 || /@/.test(titulo) || !acepta(url, it)) continue;
     const cuerpo = lineas(campo(it, 'content:encoded') || campo(it, 'description')).join('\n');
     const lugar = (url.match(/-(lima|loreto|iquitos|arequipa|cusco|piura|ucayali|pucallpa|la-libertad|ica|junin|callao|cajamarca|ancash|moquegua|tacna|puno)(?:-|\/)/i) || [])[1] || [campo(it, 'tt:city'), campo(it, 'tt:country')].filter(Boolean).join(', ');
     out.push({ fuente, sector, titulo, entidad, lugar: lugar.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()), sueldo: '', contrato: '', cierre: '', publicado: fechaRSS(campo(it, 'pubDate')), url, resumen: cuerpo.replace(/\n/g, ' ').slice(0, 500), detalle: cuerpo.slice(0, 4000) });

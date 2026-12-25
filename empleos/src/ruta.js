@@ -30,6 +30,12 @@ async function guardar(id, tipo, data, borrado = false) {
   await rutaLocal.guardar(r);
   if (clave.get()) api.guardarRuta([r]).catch(() => {});
 }
+// Datos sueltos que otras pantallas guardan con el mismo sistema (seguimiento de postulaciones: "s:<oferta>").
+export const dato = (id) => { const r = M.get(id); return r && !r.borrado ? r.data : null; };
+export const ponerDato = (id, data) => guardar(id, 'hito', data);
+export const porRepasar = () => { const hoy = fechaLocal(); return BANCO.filter((q) => { const r = M.get(`q:${q.id}`); return r && r.data.vence <= hoy; }).length; };
+export const preguntasNuevas = () => BANCO.filter((q) => !M.get(`q:${q.id}`)).length;
+export const verSub = (k) => { sub = k; };
 export async function sincronizarRuta() {
   if (!clave.get()) return;
   const rem = new Map((await api.ruta()).map((r) => [r.id, r]));

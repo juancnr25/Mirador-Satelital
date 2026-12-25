@@ -28,6 +28,11 @@ t('puntaje', () => {
   assert.ok(puntuar({ titulo: 'Supervisor HSE', entidad: 'Sodexo Peru', lugar: 'Iquitos, Loreto' }, cfg).kw >= 55);
   assert.equal(puntuar({ titulo: 'Practicante SSOMA' }, cfg).kw, 0); assert.equal(puntuar({ titulo: 'CURSO: Química General', resumen: 'Ing. Químico' }, cfg).kw, 0);
 });
+t('orden de los cargos', () => {
+  const c = { ...cfg, fuerte: [...cfg.fuerte, 'ingeniero químico'] };
+  const q = puntuar({ titulo: 'Ingeniero Químico', lugar: 'Lima' }, c).kw, a = puntuar({ titulo: 'Supervisor Ambiental', lugar: 'Lima' }, c).kw, h = puntuar({ titulo: 'Supervisor HSE', lugar: 'Lima' }, c).kw;
+  assert.ok(h > q && a >= 40 && q >= 30, `${h} ${a} ${q}`);
+});
 t('misma oferta en dos portales', () => {
   assert.equal(huella({ titulo: 'SUPERVISOR HSE', entidad: 'SODEXO PERU', lugar: 'La Joya, Arequipa' }), huella({ titulo: 'Supervisor hse', entidad: 'Sodexo Peru S.A.C.', lugar: 'La Joya' }));
   assert.notEqual(huella({ titulo: 'Supervisor HSE', entidad: 'Sodexo', lugar: 'Lima' }), huella({ titulo: 'Supervisor HSE', entidad: 'Sodexo', lugar: 'Moquegua' }));
